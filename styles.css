@@ -98,7 +98,61 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
+}
+
+.theme-toggle {
+  position: relative;
+  flex: none;
+  width: 76px;
+  height: 44px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--tab-bg);
+  color: var(--mut);
+}
+
+.theme-toggle:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  place-items: center;
+}
+
+.theme-toggle::before {
+  position: absolute;
+  inset: 5px auto 5px 5px;
+  width: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  content: '';
+}
+
+.theme-toggle[aria-checked='true']::before {
+  transform: translateX(32px);
+}
+
+.theme-toggle:hover {
+  border-color: var(--blue);
+}
+
+.theme-icon {
+  position: relative;
+  font: 21px/1 "Segoe UI Symbol", system-ui, sans-serif;
+}
+
+.theme-toggle[aria-checked='false'] .theme-sun {
+  color: var(--gold);
+}
+
+.theme-toggle[aria-checked='true'] .theme-moon {
+  color: var(--blue);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle::before {
+    transition: transform 160ms ease;
+  }
 }
 
 .eyebrow {

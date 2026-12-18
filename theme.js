@@ -23,7 +23,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     const toggle = document.getElementById('themeToggle');
     const syncToggle = () => {
-      toggle.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+      toggle.setAttribute('aria-checked', String(root.dataset.theme === 'dark'));
     };
 
     toggle.addEventListener('click', () => {
