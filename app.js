@@ -37,7 +37,15 @@ const readPersonal = (examIndex, field, question, fallback) => {
   const name = personalKey(field, question);
   return personalDrafts.get(key(examIndex, name)) ?? load(examIndex, name, fallback);
 };
-const labelsFor = (examIndex, question) => readPersonal(examIndex, 'labels', question, []);
+const personalLabelsFor = (examIndex, question) =>
+  readPersonal(examIndex, 'labels', question, []);
+const labelsFor = (examIndex, question) => {
+  const topics = question.topics ?? [];
+  const topicKeys = new Set(topics.map(labelKey));
+  return [...topics, ...personalLabelsFor(examIndex, question).filter(
+    (label) => !topicKeys.has(labelKey(label)),
+  )];
+};
 const noteFor = (examIndex, question) => readPersonal(examIndex, 'note', question, '');
 const questionEntries = EXAMS.flatMap((test, examIndex) =>
   test.questions.map((question, questionIndex) => ({
@@ -108,15 +116,10 @@ function drawNav() {
       (a, q) => a + (parseInt(q.weight) || 0),
       0,
     );
-  $('progressText').textContent =
-    completed +
-    '/' +
-    EXAMS[exam].questions.length +
-    ' · ' +
-    pts +
-    '/' +
-    total +
-    'đ';
+  const progress = completed + '/' + EXAMS[exam].questions.length;
+  $('progressText').textContent = total
+    ? progress + ' · ' + pts + '/' + total + 'đ'
+    : progress;
   $('progressFill').style.width =
     (100 * completed) / EXAMS[exam].questions.length + '%';
 }
@@ -126,7 +129,7 @@ function draw() {
   drawTabs();
   $('examTitle').textContent = e.name;
   $('examDescription').textContent =
-    e.questions.length + ' lab · nhiều chủ đề · tự luyện thực hành';
+    e.description ?? e.questions.length + ' lab · nhiều chủ đề · tự luyện thực hành';
   $('position').textContent =
     'Câu ' + q.n + ' · ' + (index + 1) + '/' + e.questions.length;
   $('weight').textContent = q.weight
@@ -235,7 +238,8 @@ function refreshLabelOptions() {
   const labels = new Map();
   for (const { examIndex, question } of questionEntries) {
     for (const label of labelsFor(examIndex, question)) {
-      labels.set(labelKey(label), label);
+      const id = labelKey(label);
+      if (!labels.has(id) || question.topics?.includes(label)) labels.set(id, label);
     }
   }
 
@@ -279,8 +283,11 @@ function savePersonal(examIndex, field, question, value) {
 }
 
 function addQuestionLabel(examIndex, question, label) {
-  const labels = labelsFor(examIndex, question);
-  const duplicate = labels.some((existing) => labelKey(existing) === labelKey(label));
+  const matches = (existing) => labelKey(existing) === labelKey(label);
+  if (question.topics?.some(matches)) return 'unchanged';
+
+  const labels = personalLabelsFor(examIndex, question);
+  const duplicate = labels.some(matches);
   if (duplicate && !personalDrafts.has(key(examIndex, personalKey('labels', question)))) {
     return 'unchanged';
   }
@@ -301,13 +308,23 @@ function drawQuestionLabels(question) {
   list.hidden = labels.length === 0;
   for (const label of labels) {
     const item = document.createElement('li');
+    if (question.topics?.includes(label)) {
+      const topic = document.createElement('span');
+      topic.className = 'label-chip default-label';
+      topic.title = 'Nhãn chủ đề mặc định';
+      topic.textContent = label;
+      item.append(topic);
+      list.append(item);
+      continue;
+    }
+
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'btn label-chip';
     remove.textContent = label + ' ×';
     remove.setAttribute('aria-label', 'Xóa nhãn ' + label);
     remove.onclick = () => {
-      savePersonal(exam, 'labels', question, labelsFor(exam, question).filter(
+      savePersonal(exam, 'labels', question, personalLabelsFor(exam, question).filter(
         (existing) => labelKey(existing) !== labelKey(label),
       ));
       updatePersonalStatus(question, 'Đã lưu trên trình duyệt.');

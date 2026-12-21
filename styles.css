@@ -584,6 +584,13 @@ a {
   max-width: 100%;
 }
 
+.default-label {
+  display: inline-block;
+  border: 1px solid var(--line);
+  background: var(--tab-bg);
+  color: var(--blue);
+}
+
 .search-results[hidden],
 .personal .question-labels[hidden] {
   display: none;

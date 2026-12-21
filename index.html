@@ -6,6 +6,7 @@
     <title>CKS Practice Lab — Mock Test Handbook</title>
     <script src="theme.js"></script>
     <link rel="stylesheet" href="styles.css" />
+    <script defer src="cks-prep-2026.js"></script>
     <script defer src="exams.js"></script>
     <script defer src="app.js"></script>
   </head>
@@ -33,12 +34,11 @@
           <h1>CKS / Mock Test Handbook</h1>
           <p class="sub">
             Sổ tay luyện thi thực hành · mỗi tab là một đề mock trộn nhiều mảng
-            kiến thức · 93 câu · 6 bộ đề · đáp án nguồn + hướng dẫn tra cứu khi
-            thi.
+            kiến thức, có lời giải và hướng dẫn tra cứu khi thi.
           </p>
         </div>
         <div class="stats">
-          <div class="stat"><b id="totalExams">6</b><small>Đề mock</small></div>
+          <div class="stat"><b id="totalExams">—</b><small>Đề mock</small></div>
           <div class="stat">
             <b id="totalQuestions">—</b><small>Lab questions</small>
           </div>
@@ -238,7 +238,9 @@ ls /usr/share/doc/</pre
           </div>
           <details id="personal" class="guide personal">
             <summary>Ghi chú và nhãn</summary>
-            <p class="meta">Ghi chú và nhãn được lưu trong trình duyệt này.</p>
+            <p class="meta">
+              Nhãn chủ đề có sẵn. Ghi chú và nhãn bạn thêm được lưu trong trình duyệt này.
+            </p>
             <label class="personal-field">
               Ghi chú của bạn
               <textarea id="questionNote" class="field" rows="4"></textarea>
@@ -255,7 +257,7 @@ ls /usr/share/doc/</pre
           </details>
           <details id="answer" class="answer">
             <summary>Hiện lời giải / Solution (tự làm trước khi mở)</summary>
-            <div class="section-label">Hướng dẫn trong tài liệu gốc</div>
+            <div class="section-label">Hướng dẫn giải</div>
             <div class="source" id="solution"></div>
             <div id="checkArea">
               <div class="section-label">Kiểm tra kết quả / Details</div>
@@ -288,8 +290,8 @@ ls /usr/share/doc/</pre
           <div class="tip">
             Đề thực hành: thao tác trên cluster/lab riêng. Các lệnh can thiệp
             kube-apiserver, kubelet, Falco hoặc xóa resource chỉ chạy khi đúng
-            ngữ cảnh bài lab. Đáp án là nội dung nguồn, chưa được xác minh cho
-            mọi phiên bản Kubernetes.
+            ngữ cảnh bài lab. Đối chiếu hướng dẫn với phiên bản Kubernetes
+            và công cụ của môi trường thực hành.
           </div>
           <div class="footer-nav">
             <button class="btn" id="prev">← Câu trước</button
@@ -309,6 +311,16 @@ ls /usr/share/doc/</pre
         hai file đề 1 (Q5 dùng lời giải bản cũ). Các ghi chú tra cứu và cảnh báo
         là phần bổ sung, không thay thế đáp án nguồn. Tài liệu chỉ dùng ôn ở
         nhà, không mở trong kỳ thi. Không cần Internet để sử dụng file này.
+      </p>
+      <p class="meta source-note">
+        Bộ CKS-PREP-2026 gồm câu hỏi và lời giải bằng tiếng Anh, viết theo
+        các chủ đề của
+        <a
+          href="https://github.com/BradleyDavel/CKS-PREP-2026"
+          target="_blank"
+          rel="noopener noreferrer"
+          >BradleyDavel/CKS-PREP-2026</a
+        >.
       </p>
     </main>
   </body>
