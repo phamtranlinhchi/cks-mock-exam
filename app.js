@@ -123,10 +123,172 @@ function drawNav() {
   $('progressFill').style.width =
     (100 * completed) / EXAMS[exam].questions.length + '%';
 }
+const questionShare = new Intl.NumberFormat('vi', {
+  style: 'percent',
+  maximumFractionDigits: 1,
+});
+
+const examDomains = [
+  {
+    key: 'cluster-setup',
+    name: 'Cluster Setup',
+    weight: 15,
+    color: '#527ce1',
+    topics: 'NetworkPolicy, CIS / kube-bench, Ingress TLS, bảo vệ metadata và endpoint của node, xác minh binary.',
+  },
+  {
+    key: 'cluster-hardening',
+    name: 'Cluster Hardening',
+    weight: 15,
+    color: '#16a19a',
+    topics: 'RBAC, quyền và token của ServiceAccount, giới hạn truy cập Kubernetes API, nâng cấp Kubernetes.',
+  },
+  {
+    key: 'system-hardening',
+    name: 'System Hardening',
+    weight: 10,
+    color: '#e2b545',
+    topics: 'Giảm bề mặt tấn công của host, quyền tối thiểu, giới hạn truy cập mạng, AppArmor và Seccomp.',
+  },
+  {
+    key: 'microservice-vulnerabilities',
+    name: 'Minimize Microservice Vulnerabilities',
+    weight: 20,
+    color: '#9462cb',
+    topics: 'Pod Security Standards, Kubernetes Secrets, cô lập workload bằng sandbox hoặc RuntimeClass, mã hóa giữa các Pod bằng Cilium hoặc Istio.',
+  },
+  {
+    key: 'supply-chain',
+    name: 'Supply Chain Security',
+    weight: 20,
+    color: '#e17b62',
+    topics: 'Base image tối giản, SBOM/SPDX, CI/CD và registry, ký và xác minh artifact, phân tích tĩnh bằng Kubesec hoặc KubeLinter.',
+  },
+  {
+    key: 'runtime-security',
+    name: 'Monitoring, Logging and Runtime Security',
+    weight: 20,
+    color: '#78a94e',
+    topics: 'Phát hiện hành vi bất thường bằng Falco, điều tra sự cố runtime, container bất biến, Kubernetes audit logs.',
+  },
+];
+
+const hidePieTooltip = () => {
+  $('examPieTooltip').hidden = true;
+};
+
+function showPieTooltip(event, slices) {
+  const pie = event.currentTarget.getBoundingClientRect();
+  const x = event.clientX - (pie.left + pie.width / 2);
+  const y = event.clientY - (pie.top + pie.height / 2);
+  if (event.pointerType === 'touch' || Math.hypot(x, y) > pie.width / 2) {
+    hidePieTooltip();
+    return;
+  }
+
+  const angle = (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360;
+  const position = angle / 3.6;
+  const slice = slices.find(({ start, end }) => position >= start && position < end);
+  if (!slice) {
+    hidePieTooltip();
+    return;
+  }
+
+  const tooltip = $('examPieTooltip');
+  $('examPieTooltipTitle').textContent = slice.name;
+  $('examPieTooltipValue').textContent = slice.detail;
+  tooltip.style.setProperty('--swatch', slice.color);
+  tooltip.hidden = false;
+
+  const gap = 12;
+  const left = Math.max(gap, Math.min(event.clientX + gap, window.innerWidth - tooltip.offsetWidth - gap));
+  const below = event.clientY + gap;
+  const top = below + tooltip.offsetHeight <= window.innerHeight - gap
+    ? below
+    : Math.max(gap, event.clientY - gap - tooltip.offsetHeight);
+  tooltip.style.left = left + 'px';
+  tooltip.style.top = top + 'px';
+}
+
+function drawCoveragePie(pie, legend, values, total, showCounts = false) {
+  hidePieTooltip();
+  let cumulative = 0;
+  const slices = examDomains.map(({ name, color, topics }, i) => {
+    const value = values[i];
+    const start = 100 * cumulative / total;
+    cumulative += value;
+    const percent = questionShare.format(value / total);
+    const count = showCounts ? value + '/' + total + ' câu' : '';
+    const detail = count ? percent + ' · ' + count : percent + ' tỷ trọng điểm';
+    return { name, color, topics, start, end: 100 * cumulative / total, percent, count, detail };
+  });
+  const stops = slices.map(({ color, start, end }) => color + ' ' + start + '% ' + end + '%');
+  const entries = slices.map(({ name, color, topics, percent, count }) => {
+    const item = document.createElement('li');
+    item.style.setProperty('--swatch', color);
+    const label = document.createElement('span');
+    label.textContent = name;
+    const share = document.createElement('strong');
+    share.className = 'exam-pie-value';
+    share.textContent = percent;
+    if (count) {
+      const countLabel = document.createElement('small');
+      countLabel.textContent = count;
+      share.append(countLabel);
+    }
+    const description = document.createElement('span');
+    description.className = 'exam-pie-description';
+    description.textContent = topics;
+    item.append(label, share, description);
+    return item;
+  });
+  pie.style.setProperty('--pie-fill', 'conic-gradient(' + stops.join(', ') + ')');
+  pie.onpointermove = (event) => showPieTooltip(event, slices);
+  pie.onpointerleave = hidePieTooltip;
+  pie.onpointercancel = hidePieTooltip;
+  legend.replaceChildren(...entries);
+}
+
+function drawExamCoverage(activeExam) {
+  const topicTable = $('examTopicShares');
+  if (topicTable.dataset.exam === activeExam.name) return;
+  topicTable.dataset.exam = activeExam.name;
+
+  const questions = activeExam.questions;
+  const total = questions.length;
+  const numbers = new Set(questions.map((question) => question.n));
+  const counts = examDomains.map(({ key }) =>
+    (activeExam.domainQuestions?.[key] ?? []).filter((number) => numbers.has(number)).length,
+  );
+
+  $('currentCoverageTitle').textContent = activeExam.name + ' · ' + total + ' câu';
+  drawCoveragePie($('currentCoveragePie'), $('currentCoverageLegend'), counts, total, true);
+
+  const topicCounts = new Map();
+  for (const question of questions) {
+    for (const topic of new Set(question.topics)) {
+      topicCounts.set(topic, (topicCounts.get(topic) ?? 0) + 1);
+    }
+  }
+  const topics = [...topicCounts].sort(([a, countA], [b, countB]) =>
+    countB - countA || a.localeCompare(b),
+  );
+  topicTable.replaceChildren();
+  for (const [topic, count] of topics) {
+    const row = topicTable.insertRow();
+    const label = document.createElement('th');
+    label.scope = 'row';
+    label.textContent = topic;
+    row.append(label);
+    row.insertCell().textContent = count + '/' + total + ' (' + questionShare.format(count / total) + ')';
+  }
+}
+
 function draw() {
   let e = EXAMS[exam],
     q = current();
   drawTabs();
+  drawExamCoverage(e);
   $('examTitle').textContent = e.name;
   $('examDescription').textContent =
     e.description ?? e.questions.length + ' lab · nhiều chủ đề · tự luyện thực hành';
@@ -525,5 +687,13 @@ document.addEventListener('keydown', (e) => {
     draw();
   }
 });
+document.addEventListener('scroll', hidePieTooltip, true);
+window.addEventListener('resize', hidePieTooltip);
+drawCoveragePie(
+  $('cncfCoveragePie'),
+  $('cncfCoverageLegend'),
+  examDomains.map(({ weight }) => weight),
+  100,
+);
 refreshLabelOptions();
 draw();

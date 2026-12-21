@@ -22,6 +22,14 @@ function makeLabQuestion({ n, weight, title, topics, environment, docs, task, so
 
 const CKS_PREP_2026 = {
   name: 'CKS-PREP-2026',
+  domainQuestions: {
+    'cluster-setup': [5, 6, 13, 15, 23, 27],
+    'cluster-hardening': [1, 3, 8, 12, 20, 26],
+    'system-hardening': [9],
+    'microservice-vulnerabilities': [4, 10, 11, 24],
+    'supply-chain': [7, 16, 21, 22],
+    'runtime-security': [2, 14, 17, 18, 19, 25],
+  },
   description: '27 bài luyện theo các chủ đề của BradleyDavel · câu hỏi và lời giải bằng tiếng Anh',
   questions: [
     {

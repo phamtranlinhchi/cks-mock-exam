@@ -1,6 +1,14 @@
 const EXAMS = [
   {
     name: 'Mock test 1',
+    domainQuestions: {
+      'cluster-setup': [5, 10, 12],
+      'cluster-hardening': [8, 13],
+      'system-hardening': [1, 4],
+      'microservice-vulnerabilities': [2, 9],
+      'supply-chain': [3, 7, 15],
+      'runtime-security': [6, 11, 14],
+    },
     questions: [
       {
         n: 1,
@@ -402,6 +410,14 @@ const EXAMS = [
   },
   {
     name: 'Mock test 2',
+    domainQuestions: {
+      'cluster-setup': [1, 2, 9],
+      'cluster-hardening': [3, 5],
+      'system-hardening': [10, 13],
+      'microservice-vulnerabilities': [6, 14, 15],
+      'supply-chain': [7, 8, 11],
+      'runtime-security': [4, 12],
+    },
     questions: [
       {
         n: 1,
@@ -804,6 +820,14 @@ const EXAMS = [
   },
   {
     name: 'Mock test 3',
+    domainQuestions: {
+      'cluster-setup': [10],
+      'cluster-hardening': [3, 8, 12, 13],
+      'system-hardening': [1, 4, 6],
+      'microservice-vulnerabilities': [7, 11],
+      'supply-chain': [2, 9, 15],
+      'runtime-security': [5, 14],
+    },
     questions: [
       {
         n: 1,
@@ -1183,6 +1207,14 @@ const EXAMS = [
   },
   {
     name: 'Mock 1',
+    domainQuestions: {
+      'cluster-setup': [2, 4, 12, 13, 16],
+      'cluster-hardening': [5],
+      'system-hardening': [10],
+      'microservice-vulnerabilities': [3, 9, 14, 15],
+      'supply-chain': [7, 8, 11],
+      'runtime-security': [1, 6],
+    },
     questions: [
       {
         n: 1,
@@ -1600,6 +1632,14 @@ const EXAMS = [
   },
   {
     name: 'Mock 2',
+    domainQuestions: {
+      'cluster-setup': [2, 4, 10, 16],
+      'cluster-hardening': [1, 3, 6, 7, 14, 15],
+      'system-hardening': [5],
+      'microservice-vulnerabilities': [9, 11, 12],
+      'supply-chain': [13],
+      'runtime-security': [8],
+    },
     questions: [
       {
         n: 1,
@@ -2018,6 +2058,14 @@ const EXAMS = [
   },
   {
     name: 'Mock 3',
+    domainQuestions: {
+      'cluster-setup': [8, 11],
+      'cluster-hardening': [10],
+      'system-hardening': [1, 13, 15],
+      'microservice-vulnerabilities': [2, 3, 5, 6, 7, 14, 16],
+      'supply-chain': [12],
+      'runtime-security': [4, 9],
+    },
     questions: [
       {
         n: 1,

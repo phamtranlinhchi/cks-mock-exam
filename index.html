@@ -212,23 +212,64 @@ ls /usr/share/doc/</pre
         </div>
       </div>
       <div class="layout">
-        <aside class="sidebar">
-          <div class="sidehead">
-            <b>Danh sách câu</b><span id="progressText" class="meta">0/0</span>
-          </div>
-          <div class="progress"><div class="fill" id="progressFill"></div></div>
-          <div id="nav" class="navgrid"></div>
-          <div class="legend">
-            <span>● Xanh: đã làm</span><span>● Vàng: ôn lại</span
-            ><span>● Viền xanh: đang xem</span>
-          </div>
-          <p class="meta progress-note">
-            Trạng thái được lưu trên trình duyệt này. Đổi tab không mất tiến độ.
-          </p>
-          <button id="resetProgress" class="btn warn reset-progress">
-            Xóa tiến độ đề này
-          </button>
-        </aside>
+        <div class="sidebar-column">
+          <aside class="sidebar">
+            <div class="sidehead">
+              <b>Danh sách câu</b><span id="progressText" class="meta">0/0</span>
+            </div>
+            <div class="progress"><div class="fill" id="progressFill"></div></div>
+            <div id="nav" class="navgrid"></div>
+            <div class="legend">
+              <span>● Xanh: đã làm</span><span>● Vàng: ôn lại</span
+              ><span>● Viền xanh: đang xem</span>
+            </div>
+            <p class="meta progress-note">
+              Trạng thái được lưu trên trình duyệt này. Đổi tab không mất tiến độ.
+            </p>
+            <button id="resetProgress" class="btn warn reset-progress">
+              Xóa tiến độ đề này
+            </button>
+          </aside>
+          <section class="exam-charts" aria-label="Thống kê tỷ trọng CKS">
+            <figure class="exam-chart-card">
+              <figcaption>
+                Phân bố đề đang mở
+                <span id="currentCoverageTitle" class="meta exam-chart-subtitle"></span>
+              </figcaption>
+              <div id="currentCoveragePie" class="exam-pie" aria-hidden="true"></div>
+              <ul id="currentCoverageLegend" class="exam-pie-legend" aria-label="Tỷ lệ câu theo nhóm"></ul>
+              <p class="meta exam-chart-note">Tỷ lệ tính theo số câu. Mỗi câu thuộc một nhóm chính.</p>
+              <details class="exam-topic-coverage">
+                <summary>Theo nhãn chủ đề trong đề này</summary>
+                <p class="meta exam-chart-note">Một câu có thể mang nhiều nhãn.</p>
+                <table class="exam-weights-table" aria-label="Tỷ lệ câu hỏi theo nhãn chủ đề">
+                  <thead>
+                    <tr><th scope="col">Nhãn</th><th scope="col">Số câu (%)</th></tr>
+                  </thead>
+                  <tbody id="examTopicShares"></tbody>
+                </table>
+              </details>
+            </figure>
+
+            <figure class="exam-chart-card">
+              <figcaption>
+                Tỷ trọng CNCF
+                <span class="meta exam-chart-subtitle">Đề cương CKS v1.37</span>
+              </figcaption>
+              <div id="cncfCoveragePie" class="exam-pie" aria-hidden="true"></div>
+              <ul id="cncfCoverageLegend" class="exam-pie-legend" aria-label="Tỷ trọng điểm theo nhóm"></ul>
+              <p class="meta exam-chart-note">
+                CNCF công bố tỷ trọng điểm theo nhóm kiến thức.
+                <a
+                  href="https://github.com/cncf/curriculum/blob/main/cks/README.md#domains--weighting"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Đề cương công khai của CNCF</a
+                >
+              </p>
+            </figure>
+          </section>
+        </div>
         <article class="card">
           <div class="qtop">
             <span class="pill" id="position">Question</span
@@ -351,5 +392,9 @@ ls /usr/share/doc/</pre
         ở Secret giả lập.
       </p>
     </main>
+    <div id="examPieTooltip" class="exam-pie-tooltip" aria-hidden="true" hidden>
+      <strong id="examPieTooltipTitle"></strong>
+      <span id="examPieTooltipValue"></span>
+    </div>
   </body>
 </html>

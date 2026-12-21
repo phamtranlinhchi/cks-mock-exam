@@ -2,6 +2,14 @@ const EXAMEN_BLANC_BUSYBOX = 'busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d
 
 const CKS_EXAMEN_BLANC = {
   name: 'CKS Mock · Stéphane Robert',
+  domainQuestions: {
+    'cluster-setup': [1, 2, 3],
+    'cluster-hardening': [4, 5],
+    'system-hardening': [6, 7],
+    'microservice-vulnerabilities': [8, 9, 10],
+    'supply-chain': [11, 12, 13],
+    'runtime-security': [14, 15, 16],
+  },
   description: '16 tasks · 120 minutes · 100 points · adapted from cks-examen-blanc',
   questions: [
     {
