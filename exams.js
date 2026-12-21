@@ -2398,4 +2398,5 @@ const EXAMS = [
     ],
   },
   CKS_PREP_2026,
+  CKS_EXAMEN_BLANC,
 ];

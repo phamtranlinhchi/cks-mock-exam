@@ -1,7 +1,8 @@
-function makePrepQuestion({ n, title, topics, environment, docs, task, solution, checks, cli, memorize, tip }) {
+function makeLabQuestion({ n, weight, title, topics, environment, docs, task, solution, checks, cli, memorize, tip }) {
   const [docTitle, url, status = 'Được phép'] = docs;
   return {
     n,
+    weight,
     topics,
     task: 'Lab environment: ' + environment + '\n\n' + task,
     solution,
@@ -411,5 +412,5 @@ const CKS_PREP_2026 = {
       cli: ['kubectl get ingressclass cilium', 'kubectl explain ingress.spec.tls', 'kubectl -n shop describe ingress shop'],
       tip: 'Use the cilium class and a TLS Secret in the same namespace as the Ingress. Check annotation support for the installed Cilium version.',
     },
-  ].map(makePrepQuestion),
+  ].map(makeLabQuestion),
 };
