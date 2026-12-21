@@ -78,7 +78,8 @@ body {
 }
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 button {
@@ -415,14 +416,177 @@ main {
 a {
   color: var(--blue);
 }
-.search {
+.question-search {
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.search-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.search-field,
+.personal-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--mut);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.field {
   background: var(--search-bg);
   color: var(--txt);
   border: 1px solid var(--search-border);
   border-radius: 9px;
-  padding: 10px;
+  padding: 9px 10px;
+  min-width: 0;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.search-count {
+  margin: 10px 0 0;
+}
+
+.search-count:empty,
+.personal-status:empty {
+  margin: 0;
+}
+
+.search-results {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  max-height: 270px;
+  overflow: auto;
+  margin: 8px 0 0;
+  padding: 3px;
+}
+
+.bulk-label-form:not([hidden]) {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.result-selection {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  width: 100%;
+}
+
+.result-selection label,
+.select-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.result-selection label {
+  min-height: 32px;
+}
+
+.result-selection input,
+.select-result input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--mint);
+}
+
+.bulk-label-form .search-field {
+  flex: 1 1 175px;
+}
+
+.bulk-label-form button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.search-results li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--tab-bg);
+}
+
+.select-result {
+  justify-content: center;
+}
+
+.search-result {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.search-result[aria-current='true'] {
+  border-color: var(--blue);
+}
+
+.personal-field textarea {
+  resize: vertical;
+}
+
+.personal-field {
+  margin-top: 9px;
+}
+
+.label-form {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label-form .personal-field {
+  flex: 1 1 180px;
+}
+
+.personal .question-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.question-labels li {
+  min-width: 0;
   max-width: 100%;
-  width: 260px;
+}
+
+.label-chip {
+  border-color: var(--active-tab-border);
+  background: var(--active-tab-bg);
+  color: var(--active-tab-text);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.search-results[hidden],
+.personal .question-labels[hidden] {
+  display: none;
 }
 .hide {
   display: none !important;
@@ -514,6 +678,15 @@ a {
     align-items: stretch;
   }
 }
+@media (max-width: 540px) {
+  .search-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .search-field:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
 @media print {
   :root,
   :root[data-theme] {
@@ -527,6 +700,8 @@ a {
   }
   header,
   .tabs,
+  .question-search,
+  .personal,
   .sidebar,
   .toolbar,
   .actions,

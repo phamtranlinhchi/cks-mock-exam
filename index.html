@@ -146,6 +146,53 @@ ls /usr/share/doc/</pre
           explain. Tránh dùng help của chương trình không có trên host.
         </p>
       </details>
+      <section class="question-search" aria-label="Tra cứu câu hỏi">
+        <div class="search-fields">
+          <label class="search-field">
+            Tìm câu hỏi
+            <input
+              id="search"
+              class="field"
+              type="search"
+              placeholder="Nội dung, ghi chú hoặc nhãn…"
+            />
+          </label>
+          <label class="search-field">
+            Phạm vi
+            <select id="searchScope" class="field">
+              <option value="all">Tất cả bộ đề</option>
+              <option value="current">Đề đang mở</option>
+            </select>
+          </label>
+          <label class="search-field">
+            Lọc theo nhãn
+            <select id="labelFilter" class="field">
+              <option value="">Tất cả nhãn</option>
+            </select>
+          </label>
+        </div>
+        <p id="searchCount" class="meta search-count" role="status"></p>
+        <form id="bulkLabelForm" class="bulk-label-form" hidden>
+          <div class="result-selection">
+            <label><input type="checkbox" id="selectAllResults" /> Chọn tất cả kết quả</label>
+            <span id="selectionCount" class="meta" role="status"></span>
+          </div>
+          <label class="search-field">
+            Nhãn cho các câu đã chọn
+            <input
+              id="bulkLabel"
+              class="field"
+              list="labelSuggestions"
+              maxlength="50"
+              required
+            />
+          </label>
+          <button class="btn primary" id="applyBulkLabel" type="submit" disabled>Gán nhãn</button>
+        </form>
+        <p id="bulkLabelStatus" class="meta search-count" role="status"></p>
+        <datalist id="labelSuggestions"></datalist>
+        <ul id="searchResults" class="search-results" aria-label="Kết quả tìm kiếm" hidden></ul>
+      </section>
       <nav id="tabs" class="tabs" aria-label="Mock tests"></nav>
       <div class="toolbar">
         <div>
@@ -153,12 +200,7 @@ ls /usr/share/doc/</pre
           <div class="meta" id="examDescription"></div>
         </div>
         <div class="tools">
-          <input
-            id="search"
-            class="search"
-            placeholder="Tìm trong đề hiện tại…"
-            aria-label="Tìm câu hỏi"
-          /><button class="btn" id="shuffle">↝ Xáo trộn câu</button
+          <button class="btn" id="shuffle">↝ Xáo trộn câu</button
           ><button class="btn" id="resetOrder">↺ Thứ tự gốc</button
           ><button class="btn" id="timer">⏱ Bắt đầu 120:00</button>
         </div>
@@ -186,7 +228,7 @@ ls /usr/share/doc/</pre
             <span class="pill" id="position">Question</span
             ><span class="pill" id="weight">Weight</span>
           </div>
-          <h2 class="question-title" id="questionTitle">Task</h2>
+          <h2 class="question-title" id="questionTitle" tabindex="-1">Task</h2>
           <div class="section-label">Đề bài / Task</div>
           <div class="source" id="task"></div>
           <div class="actions">
@@ -194,6 +236,23 @@ ls /usr/share/doc/</pre
             ><button class="btn" id="markReview">☆ Cần ôn lại</button
             ><button class="btn" id="markTodo">○ Chưa làm</button>
           </div>
+          <details id="personal" class="guide personal">
+            <summary>Ghi chú và nhãn</summary>
+            <p class="meta">Ghi chú và nhãn được lưu trong trình duyệt này.</p>
+            <label class="personal-field">
+              Ghi chú của bạn
+              <textarea id="questionNote" class="field" rows="4"></textarea>
+            </label>
+            <form id="labelForm" class="label-form">
+              <label class="personal-field">
+                Nhãn câu hỏi
+                <input id="questionLabel" class="field" list="labelSuggestions" maxlength="50" required />
+              </label>
+              <button type="submit" class="btn">Thêm nhãn</button>
+            </form>
+            <ul id="questionLabels" class="question-labels" aria-label="Nhãn đã gán" hidden></ul>
+            <p id="personalStatus" class="meta personal-status" role="status"></p>
+          </details>
           <details id="answer" class="answer">
             <summary>Hiện lời giải / Solution (tự làm trước khi mở)</summary>
             <div class="section-label">Hướng dẫn trong tài liệu gốc</div>
