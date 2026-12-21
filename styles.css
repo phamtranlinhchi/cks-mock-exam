@@ -365,6 +365,35 @@ main {
   overflow-wrap: anywhere;
 }
 
+.coverage-question-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.exam-pie-legend .coverage-question-links {
+  grid-column: 2 / -1;
+  margin: 0 0 3px;
+}
+
+.coverage-question-link {
+  min-width: 24px;
+  min-height: 26px;
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--tab-bg);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.coverage-question-link:hover {
+  border-color: var(--blue);
+}
+
 .exam-pie-value {
   text-align: end;
   font-variant-numeric: tabular-nums;

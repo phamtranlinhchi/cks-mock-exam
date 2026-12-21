@@ -134,42 +134,42 @@ const examDomains = [
     name: 'Cluster Setup',
     weight: 15,
     color: '#527ce1',
-    topics: 'NetworkPolicy, CIS / kube-bench, Ingress TLS, bảo vệ metadata và endpoint của node, xác minh binary.',
+    topics: 'NetworkPolicy, CIS benchmarks with kube-bench, Ingress TLS, node metadata and endpoint protection, and binary verification.',
   },
   {
     key: 'cluster-hardening',
     name: 'Cluster Hardening',
     weight: 15,
     color: '#16a19a',
-    topics: 'RBAC, quyền và token của ServiceAccount, giới hạn truy cập Kubernetes API, nâng cấp Kubernetes.',
+    topics: 'RBAC, ServiceAccount permissions and tokens, restricted Kubernetes API access, and Kubernetes upgrades.',
   },
   {
     key: 'system-hardening',
     name: 'System Hardening',
     weight: 10,
     color: '#e2b545',
-    topics: 'Giảm bề mặt tấn công của host, quyền tối thiểu, giới hạn truy cập mạng, AppArmor và Seccomp.',
+    topics: 'Host attack surface reduction, least privilege, restricted network access, AppArmor, and seccomp.',
   },
   {
     key: 'microservice-vulnerabilities',
     name: 'Minimize Microservice Vulnerabilities',
     weight: 20,
     color: '#9462cb',
-    topics: 'Pod Security Standards, Kubernetes Secrets, cô lập workload bằng sandbox hoặc RuntimeClass, mã hóa giữa các Pod bằng Cilium hoặc Istio.',
+    topics: 'Pod Security Standards, Kubernetes Secrets, workload isolation with sandboxes or RuntimeClass, and pod-to-pod encryption with Cilium or Istio.',
   },
   {
     key: 'supply-chain',
     name: 'Supply Chain Security',
     weight: 20,
     color: '#e17b62',
-    topics: 'Base image tối giản, SBOM/SPDX, CI/CD và registry, ký và xác minh artifact, phân tích tĩnh bằng Kubesec hoặc KubeLinter.',
+    topics: 'Minimal base images, SBOM/SPDX, CI/CD and registries, artifact signing and verification, and static analysis with Kubesec or KubeLinter.',
   },
   {
     key: 'runtime-security',
     name: 'Monitoring, Logging and Runtime Security',
     weight: 20,
     color: '#78a94e',
-    topics: 'Phát hiện hành vi bất thường bằng Falco, điều tra sự cố runtime, container bất biến, Kubernetes audit logs.',
+    topics: 'Anomaly detection with tools such as Falco, runtime incident investigation, immutable containers, and Kubernetes audit logging.',
   },
 ];
 
@@ -210,7 +210,30 @@ function showPieTooltip(event, slices) {
   tooltip.style.top = top + 'px';
 }
 
-function drawCoveragePie(pie, legend, values, total, showCounts = false) {
+function openQuestion(examIndex, questionIndex) {
+  exam = examIndex;
+  index = order().indexOf(questionIndex);
+  draw();
+  $('questionTitle').focus();
+}
+
+function coverageQuestionLinks(entries) {
+  const links = document.createElement('div');
+  links.className = 'coverage-question-links';
+  for (const { examIndex, questionIndex, question } of entries) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'coverage-question-link';
+    button.textContent = question.n;
+    button.title = question.guide.title;
+    button.setAttribute('aria-label', 'Mở câu ' + question.n + ' · ' + question.guide.title);
+    button.onclick = () => openQuestion(examIndex, questionIndex);
+    links.append(button);
+  }
+  return links;
+}
+
+function drawCoveragePie(pie, legend, values, total, questionGroups) {
   hidePieTooltip();
   let cumulative = 0;
   const slices = examDomains.map(({ name, color, topics }, i) => {
@@ -218,12 +241,12 @@ function drawCoveragePie(pie, legend, values, total, showCounts = false) {
     const start = 100 * cumulative / total;
     cumulative += value;
     const percent = questionShare.format(value / total);
-    const count = showCounts ? value + '/' + total + ' câu' : '';
+    const count = questionGroups ? value + '/' + total + ' câu' : '';
     const detail = count ? percent + ' · ' + count : percent + ' tỷ trọng điểm';
     return { name, color, topics, start, end: 100 * cumulative / total, percent, count, detail };
   });
   const stops = slices.map(({ color, start, end }) => color + ' ' + start + '% ' + end + '%');
-  const entries = slices.map(({ name, color, topics, percent, count }) => {
+  const entries = slices.map(({ name, color, topics, percent, count }, i) => {
     const item = document.createElement('li');
     item.style.setProperty('--swatch', color);
     const label = document.createElement('span');
@@ -240,6 +263,7 @@ function drawCoveragePie(pie, legend, values, total, showCounts = false) {
     description.className = 'exam-pie-description';
     description.textContent = topics;
     item.append(label, share, description);
+    if (questionGroups?.[i].length) item.append(coverageQuestionLinks(questionGroups[i]));
     return item;
   });
   pie.style.setProperty('--pie-fill', 'conic-gradient(' + stops.join(', ') + ')');
@@ -254,31 +278,36 @@ function drawExamCoverage(activeExam) {
   if (topicTable.dataset.exam === activeExam.name) return;
   topicTable.dataset.exam = activeExam.name;
 
-  const questions = activeExam.questions;
+  const questions = questionEntries.filter(({ examIndex }) => examIndex === exam);
   const total = questions.length;
-  const numbers = new Set(questions.map((question) => question.n));
-  const counts = examDomains.map(({ key }) =>
-    (activeExam.domainQuestions?.[key] ?? []).filter((number) => numbers.has(number)).length,
+  const byNumber = new Map(questions.map((entry) => [entry.question.n, entry]));
+  const groups = examDomains.map(({ key }) =>
+    (activeExam.domainQuestions?.[key] ?? []).map((number) => byNumber.get(number)).filter(Boolean),
   );
 
   $('currentCoverageTitle').textContent = activeExam.name + ' · ' + total + ' câu';
-  drawCoveragePie($('currentCoveragePie'), $('currentCoverageLegend'), counts, total, true);
+  drawCoveragePie(
+    $('currentCoveragePie'), $('currentCoverageLegend'), groups.map((group) => group.length), total, groups,
+  );
 
-  const topicCounts = new Map();
-  for (const question of questions) {
-    for (const topic of new Set(question.topics)) {
-      topicCounts.set(topic, (topicCounts.get(topic) ?? 0) + 1);
+  const questionsByTopic = new Map();
+  for (const entry of questions) {
+    for (const topic of new Set(entry.question.topics)) {
+      if (!questionsByTopic.has(topic)) questionsByTopic.set(topic, []);
+      questionsByTopic.get(topic).push(entry);
     }
   }
-  const topics = [...topicCounts].sort(([a, countA], [b, countB]) =>
-    countB - countA || a.localeCompare(b),
+  const topics = [...questionsByTopic].sort(([a, entriesA], [b, entriesB]) =>
+    entriesB.length - entriesA.length || a.localeCompare(b),
   );
   topicTable.replaceChildren();
-  for (const [topic, count] of topics) {
+  for (const [topic, entries] of topics) {
+    const count = entries.length;
     const row = topicTable.insertRow();
     const label = document.createElement('th');
     label.scope = 'row';
     label.textContent = topic;
+    label.append(coverageQuestionLinks(entries));
     row.append(label);
     row.insertCell().textContent = count + '/' + total + ' (' + questionShare.format(count / total) + ')';
   }
@@ -390,12 +419,7 @@ function drawSearch() {
     if (examIndex === exam && question === current()) {
       button.setAttribute('aria-current', 'true');
     }
-    button.onclick = () => {
-      exam = examIndex;
-      index = order().indexOf(questionIndex);
-      draw();
-      $('questionTitle').focus();
-    };
+    button.onclick = () => openQuestion(examIndex, questionIndex);
     button.append(title, location);
     item.append(select, button);
     results.append(item);
