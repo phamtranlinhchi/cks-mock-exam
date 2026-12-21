@@ -40,7 +40,7 @@ const CKS_PREP_2026 = {
     {
       n: 2,
       title: 'Investigate Falco alerts and contain workloads',
-      topics: ['Falco', 'Runtime Investigation'],
+      topics: ['Falco', 'Runtime Investigation', 'Incident Response'],
       environment: 'Falco is collecting container events, or the lab provides a recorded event stream.',
       docs: ['Falco supported fields', 'https://falco.org/docs/reference/rules/supported-fields/'],
       task: 'Find the nginx workload that ran a package manager and the httpd workload that modified the system account file. Capture a 30-second window of nginx events in /tmp/cks-prep/q02-falco.log with timestamp, container ID, container name, and username. Scale the two owning Deployments to zero in the lab.',
@@ -79,7 +79,7 @@ const CKS_PREP_2026 = {
     {
       n: 5,
       title: 'Remediate CIS findings on kubelet and the control plane',
-      topics: ['CIS / kube-bench', 'Kubelet hardening', 'etcd'],
+      topics: ['CIS / kube-bench', 'Kubelet hardening', 'etcd', 'Controller Manager'],
       environment: 'A disposable kubeadm cluster with administrative node access and kube-bench.',
       docs: ['Kubelet authentication/authorization', 'https://kubernetes.io/docs/reference/access-authn-authz/kubelet-authn-authz/'],
       task: 'Run the relevant CIS checks. Remediate reported findings for kubelet configuration file permissions, kubelet client CA settings, etcd data directory ownership, and kube-controller-manager profiling. Back up each file you change.',
@@ -118,7 +118,7 @@ const CKS_PREP_2026 = {
     {
       n: 8,
       title: 'Harden Kubernetes Dashboard',
-      topics: ['Dashboard hardening', 'RBAC'],
+      topics: ['Dashboard hardening', 'RBAC', 'Service exposure'],
       environment: 'Dashboard is installed and you can modify its lab configuration.',
       docs: ['Deploy and Access the Kubernetes Dashboard', 'https://kubernetes.io/docs/tasks/access-application-cluster/web-ui-dashboard/'],
       task: 'Keep Dashboard access internal, require HTTPS and least-privilege token authentication, and remove settings that allow skip-login or insecure HTTP. Use settings supported by the installed Dashboard version.',
@@ -131,7 +131,7 @@ const CKS_PREP_2026 = {
     {
       n: 9,
       title: 'Apply an AppArmor profile to a Deployment',
-      topics: ['AppArmor', 'Pod hardening'],
+      topics: ['AppArmor', 'Pod hardening', 'Node Scheduling'],
       environment: 'A Linux node supports AppArmor and the lab supplies a profile.',
       docs: ['Restrict a Container’s Access to Resources with AppArmor', 'https://kubernetes.io/docs/tutorials/security/apparmor/'],
       task: 'Load the supplied profile on the assigned node and label it security=apparmor. Deploy one nginx replica as default/apparmor, schedule it to that node, and apply the Localhost profile. Write its container logs to /tmp/cks-prep/q09-logs.',
@@ -144,7 +144,7 @@ const CKS_PREP_2026 = {
     {
       n: 10,
       title: 'Run an isolated Pod with gVisor RuntimeClass',
-      topics: ['RuntimeClass', 'Pod hardening'],
+      topics: ['RuntimeClass', 'Pod hardening', 'Node Scheduling'],
       environment: 'One worker supports the runsc container runtime handler.',
       docs: ['RuntimeClass', 'https://kubernetes.io/docs/concepts/containers/runtime-class/'],
       task: 'Create a RuntimeClass called gvisor for runsc. Place the team-purple/gvisor-test nginx Pod on the compatible worker and apply the RuntimeClass. Save the Pod runtime evidence to /tmp/cks-prep/q10-gvisor-test-dmesg.',
@@ -157,7 +157,7 @@ const CKS_PREP_2026 = {
     {
       n: 11,
       title: 'Assess Secret encryption at rest',
-      topics: ['etcd', 'Encryption at Rest'],
+      topics: ['etcd', 'Encryption at Rest', 'Kubernetes Secrets'],
       environment: 'Two redacted storage reports describe synthetic Secrets. No database credentials are needed.',
       docs: ['Encrypting Confidential Data at Rest', 'https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/'],
       task: 'Report A shows the marker k8s:enc:aescbc:v1:. Report B says the stored record is readable as plaintext. Identify which record requires remediation. Describe the configuration change, how to migrate existing records, and how to verify API access with a test Secret.',
@@ -170,7 +170,7 @@ const CKS_PREP_2026 = {
     {
       n: 12,
       title: 'Review and narrow RBAC permissions',
-      topics: ['RBAC', 'ClusterRoleBinding'],
+      topics: ['RBAC', 'ClusterRoleBinding', 'RoleBinding'],
       environment: 'The lab provides RBAC manifests and a test ServiceAccount.',
       docs: ['Using RBAC Authorization', 'https://kubernetes.io/docs/reference/access-authn-authz/rbac/'],
       task: 'An application ServiceAccount needs read access to Pods in one namespace but currently has wider permissions. Identify the rules and bindings that grant excess access. Replace them with namespace-scoped read permissions and verify both allowed and denied operations.',
@@ -183,7 +183,7 @@ const CKS_PREP_2026 = {
     {
       n: 13,
       title: 'Limit egress to a simulated metadata service',
-      topics: ['NetworkPolicy'],
+      topics: ['NetworkPolicy', 'Metadata Service Access', 'DNS'],
       environment: 'In metadata-access, the CNI enforces NetworkPolicy and the lab has a simulated metadata endpoint and two client Pods.',
       docs: ['Network Policies', 'https://kubernetes.io/docs/concepts/services-networking/network-policies/'],
       task: 'Keep ordinary egress and DNS working while restricting the metadata endpoint to Pods labeled role=metadata-accessor. Verify with the ordinary Pod and the accessor Pod provided by the lab.',
@@ -196,7 +196,7 @@ const CKS_PREP_2026 = {
     {
       n: 14,
       title: 'Investigate syscall alerts with Falco',
-      topics: ['Falco', 'Runtime Investigation'],
+      topics: ['Falco', 'Runtime Investigation', 'Incident Response'],
       environment: 'Pre-recorded Falco alerts and live lab workload metadata are available.',
       docs: ['Falco event sources', 'https://falco.org/docs/concepts/event-sources/'],
       task: 'Identify alerts for the kill syscall in team-yellow. Find the Deployment that owns each affected Pod and scale only those Deployments to zero. Verify that unrelated workloads retain their original replica counts.',
@@ -248,7 +248,7 @@ const CKS_PREP_2026 = {
     {
       n: 18,
       title: 'Identify Secrets that require rotation from audit logs',
-      topics: ['Audit Policy', 'Audit Log Investigation'],
+      topics: ['Audit Policy', 'Audit Log Investigation', 'Kubernetes Secrets', 'Incident Response'],
       environment: 'The lab provides /tmp/cks-prep/q18-audit.log and synthetic Secret values.',
       docs: ['Auditing', 'https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/'],
       task: 'Find successful Secret accesses performed by the security/p.auster ServiceAccount. Record each namespace and Secret name, then rotate only those synthetic passwords. Verify that the other test Secrets keep their previous values.',
@@ -300,7 +300,7 @@ const CKS_PREP_2026 = {
     {
       n: 22,
       title: 'Find plaintext credentials in manifests and build files',
-      topics: ['Static Analysis', 'Supply Chain Security'],
+      topics: ['Static Analysis', 'Supply Chain Security', 'Dockerfile hardening'],
       environment: 'The lab provides sample files in /tmp/cks-prep/q22.',
       docs: ['Good practices for Kubernetes Secrets', 'https://kubernetes.io/docs/concepts/security/secrets-good-practices/'],
       task: 'Review the manifests and build definitions for hardcoded credentials. Write the affected filenames to /tmp/cks-prep/q22-security-issues, one per line. Treat unrelated findings as outside this exercise.',
@@ -370,7 +370,7 @@ const CKS_PREP_2026 = {
     {
       n: 27,
       title: 'Configure Cilium Ingress over HTTPS',
-      topics: ['Cilium', 'Ingress', 'TLS Secret'],
+      topics: ['Cilium', 'Ingress', 'TLS Secret', 'HTTPS Redirect'],
       environment: 'Cilium Ingress is enabled. The shop namespace contains Service web on port 80, and you have a certificate and key for shop.lab.example.',
       docs: ['Cilium Kubernetes Ingress Support', 'https://docs.cilium.io/en/stable/network/servicemesh/ingress/'],
       task: 'Create the TLS Secret shop-tls from shop.crt and shop.key. Create a Cilium-managed Ingress called shop that routes / on shop.lab.example to Service web on port 80. Force HTTP requests for that host to redirect to HTTPS and verify both responses.',

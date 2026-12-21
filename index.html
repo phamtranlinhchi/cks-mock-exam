@@ -167,9 +167,14 @@ ls /usr/share/doc/</pre
           </label>
           <label class="search-field">
             Lọc theo nhãn
-            <select id="labelFilter" class="field">
-              <option value="">Tất cả nhãn</option>
-            </select>
+            <input
+              id="labelFilter"
+              class="field"
+              type="search"
+              list="labelSuggestions"
+              placeholder="Gõ hoặc chọn nhãn…"
+              autocomplete="off"
+            />
           </label>
         </div>
         <p id="searchCount" class="meta search-count" role="status"></p>

@@ -4,7 +4,7 @@ const EXAMS = [
     questions: [
       {
         n: 1,
-        topics: ['AppArmor'],
+        topics: ['AppArmor', 'Pod hardening', 'ServiceAccount', 'RBAC'],
         weight: '3/100',
         task: 'A pod has been created in the omni namespace, but it has a few issues that need to be addressed.\n\nThe pod has been created with more permissions than it needs.\nIt allows read access to the /usr/share/nginx/html/internal directory, making the Internal Site publicly accessible.\nTo verify this, click the Site button (above the terminal) and add /internal/ to the end of the URL.\n\nUse the below recommendations to resolve this.\n\nUse the AppArmor profile created at /etc/apparmor.d/frontend to restrict access to the internal site.\nThe omni namespace has several service accounts. Apply the principle of least privilege and use the service account with the minimum privileges (excluding the default service account).\nOnce the pod is recreated with the correct service account, delete the other unused service accounts in the omni namespace (excluding the default service account).\nDo not create a new service account or use the default service account.',
         solution:
@@ -28,6 +28,7 @@ const EXAMS = [
       },
       {
         n: 2,
+        topics: ['Kubernetes Secrets', 'Secret Volume'],
         weight: '3/100',
         task: 'A pod has been created in the orion namespace. It uses secrets as environment variables. Extract the decoded secret for the CONNECTOR_PASSWORD and place it under /root/CKS/secrets/CONNECTOR_PASSWORD.\n\nYou are not yet done; instead of using secrets as an environment variable, mount the secret as a read-only volume at the path /mnt/connector/password, which the application can then use.',
         solution:
@@ -49,7 +50,7 @@ const EXAMS = [
       },
       {
         n: 3,
-        topics: ['Dockerfile hardening'],
+        topics: ['Dockerfile hardening', 'Static Analysis', 'Supply Chain Security'],
         weight: '8/100',
         task: 'The Release Engineering Team has shared some YAML manifests and Dockerfiles with you for review. These files are located under /opt/course/.\n\nAs a container security expert, your task is to perform a manual static analysis and identify possible security issues related to unwanted credential exposure. Note that running processes as root is not a concern in this task.\n\nRecord the filenames containing issues in /opt/course/security-issues.txt.\n\nNote: Assume that all referenced files, folders, secrets, and volume mounts are present in the Dockerfiles and YAML manifests. You can ignore any syntax or logic errors.',
         solution:
@@ -72,7 +73,7 @@ const EXAMS = [
       },
       {
         n: 4,
-        topics: ['Seccomp'],
+        topics: ['Seccomp', 'Pod hardening'],
         weight: '4/100',
         task: "Create a new pod named audit-nginx in the default namespace using the nginx:alpine image. Secure the syscalls that this pod can use by using the audit.json seccomp profile in the pod's security context.\n\nThe audit.json file is provided at the /root/CKS directory. Move it into the profiles directory inside the default seccomp directory before creating the pod.",
         solution:
@@ -95,7 +96,7 @@ const EXAMS = [
       },
       {
         n: 5,
-        topics: ['Kubelet hardening'],
+        topics: ['CIS / kube-bench', 'Kubelet hardening', 'etcd', 'Controller Manager', 'Scheduler'],
         weight: '5/100',
         task: 'We have identified a few issues with our kubernetes setup and need your help in fixing them.\n\nFix the following issues on kubelet:\n\nKubelet service file permission issues\nKubelet config.yaml permission issues\nFix the following issues on etcd:\n\nIncorrect ownership of the etcd directory\nFix the following issues on the controlplane node:\n\nIncorrect value of the profiling argument for:\nkube-controller-manager\nkube-scheduler\nKube-bench is installed, and its config files are available under /opt/kube-bench. Use the cis-1.10 benchmark with the current Kubernetes version.\n\nNote: Only fix issues that have the status FAIL, except issue number 1.2.5. Also, ignore the issues with policies.\n\nIf the etcd user or group does not exist on the node, create them before changing the ownership.',
         solution:
@@ -160,7 +161,7 @@ const EXAMS = [
       },
       {
         n: 7,
-        topics: ['SBOM / SPDX'],
+        topics: ['SBOM / SPDX', 'Supply Chain Security'],
         weight: '12/100',
         task: "A deployment named fruits in the namespace salad has three containers:\n\napple\nbanana, and\nkiwi\nOne of these containers has the package curl installed. Identify which container has that package from the running containers, and create an SBOM SPDX for the container's image.\n\nUse the tarball archive of that particular image stored under /root/ImageTarballs directory for generating the SPDX JSON. The archives have names matching their images.\n\nSave the output in ~/bugged-fruit.spdx. Save the container name in ~/bugged-container.txt.\n\nNote: bom as well as all its required dependencies have already been installed.",
         solution:
@@ -182,7 +183,7 @@ const EXAMS = [
       },
       {
         n: 8,
-        topics: ['ServiceAccount token'],
+        topics: ['ServiceAccount token', 'ServiceAccount', 'Projected Volume'],
         weight: '5/100',
         task: "Create a service account named bot-sa in the namespace automated. Make sure that this service account does not get automatically mounted to workloads.\n\nA workload named sweeper is also in the automated namespace. Set the deployment's service account to the newly created service account, and mount the service account token as a projected volume. Do not change any other fields in the deployment.",
         solution:
@@ -211,7 +212,7 @@ const EXAMS = [
       },
       {
         n: 9,
-        topics: ['Pod Security Standards', 'Pod hardening'],
+        topics: ['Pod Security Standards', 'Pod hardening', 'Seccomp'],
         weight: '5/100',
         task: 'A deployment named web-server is running in the restricted namespace.\n\nIdentify the reason why the deployment is not in a running state; fix the issue so that it can be in a running state.\n\nDo not change the namespace labels or container image.',
         solution:
@@ -270,7 +271,7 @@ const EXAMS = [
       },
       {
         n: 11,
-        topics: ['Pod hardening'],
+        topics: ['Pod hardening', 'Read-Only Filesystem'],
         weight: '4/100',
         task: 'Edit the gamma deployment in the galaxy namespace to ensure that all containers meet the following requirements:\n\nRun as user 1001\nDo not allow privilege escalation\nMount their file systems as read-only',
         solution:
@@ -293,7 +294,7 @@ const EXAMS = [
       },
       {
         n: 12,
-        topics: ['Ingress', 'TLS Secret'],
+        topics: ['Ingress', 'TLS Secret', 'Traefik'],
         weight: '5/100',
         task: 'A deployment rocket-server is exposed using the service of the same name in the space namespace.\n\nCreate an ingress resource named rocket-ingress to load balance the incoming traffic to the workload on path /.\n\nUse the hostname rocket-server.local in the Ingress rules.\n\nUtilize the TLS certificate stored in a secret named rocket-tls in the space namespace so that it enables TLS traffic on that ingress resource.\n\nThe nginx IngressClass is served by the Traefik ingress controller in the traefik namespace. To test the ingress from the controlplane, map rocket-server.local in /etc/hosts to the CLUSTER-IP of the traefik service (kubectl get svc -n traefik), then run curl -k https://rocket-server.local.\n\nHTTP-to-HTTPS redirection is not part of this task.',
         solution:
@@ -322,6 +323,7 @@ const EXAMS = [
       },
       {
         n: 13,
+        topics: ['RBAC', 'RoleBinding'],
         weight: '6/100',
         task: "A developer named martin needs access to work on the dev-a, dev-b, and dev-z namespaces. He should have the ability to carry out any operation on any pod in the dev-a and dev-b namespaces. However, on the dev-z namespace, he should only have the permission to get and list the pods.\n\nThe current setup is too permissive and violates the above condition. Use the above requirement and secure martin's access in the cluster. You may re-create objects; however, ensure to use the same names as the ones in currently in effect.",
         solution:
@@ -344,7 +346,7 @@ const EXAMS = [
       },
       {
         n: 14,
-        topics: ['Audit Policy'],
+        topics: ['Audit Policy', 'API server hardening'],
         weight: '10/100',
         task: 'You need to enable auditing on this cluster. A basic policy file is available at /etc/kubernetes/cluster-policy.yaml.\n\nThe logs should be stored at /var/log/cluster-audit.log. The logs should be retained for 10 days and should not exceed 10MB. A maximum of 3 files should be kept at a time.\n\nAfter you enable auditing on the cluster, update the basic policy file to track the following:\n\nDelete activity on secrets in the kube-system namespace at the Metadata level\nChanges to deployments in the default namespace at the Request level\nAll other requests at the Metadata level\nMake sure your changes to the policy file are in effect.\n\nNote: A copy of the kube-apiserver.yaml is kept in ~/ so that you can revert if the configuration goes wrong. Make sure kube-apiserver is working fine for the sake of grading the exam.\n\nNOTE: keep any copy of the kube-apiserver manifest outside /etc/kubernetes/manifests/ (for example in /root/): the kubelet runs every file in that folder, so a backup there can start the old kube-apiserver instead of yours.',
         solution:
@@ -373,7 +375,7 @@ const EXAMS = [
       },
       {
         n: 15,
-        topics: ['Admission controller / Webhook'],
+        topics: ['Admission controller / Webhook', 'ImagePolicyWebhook', 'API server hardening', 'Supply Chain Security'],
         weight: '8/100',
         task: 'We need to ensure that when pods are created in this cluster, they cannot use the latest image tag, irrespective of the repository being used.\n\nTo achieve this, a simple Admission Webhook Server has been developed and deployed. A service called image-bouncer-webhook is deployed in the cluster. This Webhook server ensures that the developers of the team cannot use the latest image tag. Use the following specs to integrate it with the cluster using an ImagePolicyWebhook:\n\nCreate a new admission configuration file admission-configuration.yaml in /root/CKS/ImagePolicy/ on the controlplane. This directory is already mounted on the kube-apiserver at /etc/admission-controllers, so inside the API server the file is /etc/admission-controllers/admission-configuration.yaml.\n\nThe kubeconfig file with the credentials to connect to the webhook server is /root/CKS/ImagePolicy/admission-kubeconfig.yaml. Reference it in the admission configuration by its path inside the API server: /etc/admission-controllers/admission-kubeconfig.yaml.\n\nEnsure that if the latest tag is used, the request must be rejected at all times.\n\nEnable the Admission Controller.\n\nFinally, delete the existing pod in the magnum namespace that violates the policy and recreate it, ensuring the same image but using tag 1.27.\n\nNOTE: If the kube-apiserver becomes unresponsive, this can affect the validation of this exam. In such a case, restore the kube-apiserver using the backup file created at: /root/backup/kube-apiserver.yaml. Wait for the API to be available again and proceed.\n\nNOTE: keep any copy of the kube-apiserver manifest outside /etc/kubernetes/manifests/ (for example in /root/): the kubelet runs every file in that folder, so a backup there can start the old kube-apiserver instead of yours.',
         solution:
@@ -451,7 +453,7 @@ const EXAMS = [
       },
       {
         n: 3,
-        topics: ['ServiceAccount token'],
+        topics: ['ServiceAccount token', 'ServiceAccount'],
         weight: '10/100',
         task: 'A pod named apps-cluster-dash has been created in the gamma namespace using a service account called cluster-view. This service account has been granted additional permissions as compared to the default service account and can view resources cluster-wide on this Kubernetes cluster. While these permissions are important for the application in this pod to work, the secret token is still mounted on this pod.\nSecure the pod in such a way that the secret token is no longer mounted on this pod. You may delete and recreate the pod.',
         solution:
@@ -516,6 +518,7 @@ const EXAMS = [
       },
       {
         n: 5,
+        topics: ['RBAC', 'RoleBinding'],
         weight: '5/100',
         task: "martin is a developer who needs access to work on the dev-a, dev-b, and dev-z namespaces. He should be able to perform any operation on any pod in the dev-a and dev-b namespaces. However, in the dev-z namespace, he should only have permission to get and list the pods.\nThe current setup is too permissive and violates the above condition. Use the above requirement to secure martin's access in the cluster. You may re-create objects, but ensure they retain their existing names.",
         solution:
@@ -574,7 +577,7 @@ const EXAMS = [
       },
       {
         n: 7,
-        topics: ['Dockerfile hardening'],
+        topics: ['Dockerfile hardening', 'Supply Chain Security'],
         weight: '5/100',
         task: 'There is a Dockerfile named unsecure.Dockerfile located at /opt/course/image/.\nDevSecOps has asked you to improve this image by:\nChanging the base image to alpine:3.12\nNot installing curl\nUpdating nginx to use the version constraint >=1.18.0\nRunning the main process as user myuser\nDo not add any new lines to the Dockerfile - only modify the existing ones.',
         solution:
@@ -598,7 +601,7 @@ const EXAMS = [
       },
       {
         n: 8,
-        topics: ['Pod hardening'],
+        topics: ['Pod hardening', 'Kubesec', 'Static Analysis'],
         weight: '8/100',
         task: 'A pod definition file has been created at /root/CKS/simple-pod.yaml . Use the kubesec tool to generate a report for this pod definition file and fix the major issues so that the subsequent scan passes.\nEdit /root/CKS/simple-pod.yaml in place.\nOnce done, generate the report again and save it to the file /root/CKS/kubesec-report.txt',
         solution:
@@ -620,7 +623,7 @@ const EXAMS = [
       },
       {
         n: 9,
-        topics: ['Ingress', 'TLS Secret'],
+        topics: ['Ingress', 'TLS Secret', 'Traefik'],
         weight: '10/100',
         task: 'There is a deployment named rocket-server, which is exposed by a service of the same name in the space namespace.\nCreate an ingress resource named rocket-ingress to load balance the incoming traffic to the workload on path /.\nUse the hostname rocket-server.local for the Ingress rules.\nUse the TLS certificate stored in the rocket-tls secret in the space namespace to enable TLS traffic on the ingress resource.\nMake sure to add the IP of the ingress controller (Traefik) matching the rocket-server.local DNS to the /etc/hosts file. You will find it under the EXTERNAL-IP column of kubectl get svc -n traefik. The nginx IngressClass is served by Traefik.',
         solution:
@@ -651,7 +654,7 @@ const EXAMS = [
       },
       {
         n: 10,
-        topics: ['Seccomp'],
+        topics: ['Seccomp', 'Pod hardening'],
         weight: '4/100',
         task: "Create a new pod called audit-nginx in the default namespace using the nginx image. Secure the syscalls that this pod can use by using the audit.json seccomp profile in the pod's security context.\nThe audit.json file is located in the /root/CKS directory.\nBefore creating the pod, move the file to the profiles directory inside the default seccomp directory.",
         solution:
@@ -674,7 +677,7 @@ const EXAMS = [
       },
       {
         n: 11,
-        topics: ['SBOM / SPDX'],
+        topics: ['SBOM / SPDX', 'Supply Chain Security'],
         weight: '7/100',
         task: "A deployment named fruits in the namespace salad has three containers:\napple\nbanana, and\nkiwi\nOne of these containers has the package curl installed. Identify which container has that package from the running containers, and create an SBOM SPDX for the container's image.\nUse the tarball archive of that particular image stored under /root/ImageTarballs directory for generating the SPDX JSON. The archives have names matching their images.\nSave the output in ~/bugged-fruit.spdx. Save the container name in ~/bugged-container.txt.\nNote: bom and all its required dependencies are already installed.",
         solution:
@@ -696,7 +699,7 @@ const EXAMS = [
       },
       {
         n: 12,
-        topics: ['Audit Policy'],
+        topics: ['Audit Policy', 'API server hardening'],
         weight: '12/100',
         task: 'Enable auditing on this cluster using a basic policy file located at /etc/kubernetes/cluster-policy.yaml.\nConfigure the logs to be stored at /var/log/cluster-audit.log and retained for 10 days. The maximum size should be 10MB, and up to 3 files should be kept at a time.\nAfter enabling auditing on the cluster, replace the existing rules in the policy file so that it tracks the following:\nDelete activity on secrets in the kube-system namespace at the Metadata level\nChanges (create, update, patch, delete) to deployments in the default namespace at the Request level\nAll other requests at the Metadata level\nEnsure that the updated policy file is applied and in effect.\nNote: A copy of the kube-apiserver.yaml is available in ~/ so you can revert if the configuration goes wrong. Ensure that the kube-apiserver is working correctly, as it will be required for grading the exam.',
         solution:
@@ -725,7 +728,7 @@ const EXAMS = [
       },
       {
         n: 13,
-        topics: ['AppArmor'],
+        topics: ['AppArmor', 'Pod hardening', 'ServiceAccount', 'RBAC'],
         weight: '7/100',
         task: 'A pod has been created in the omni namespace, but it has a couple of issues.\nThe pod has been created with more permissions than it needs.\nIt allows read access in the /usr/share/nginx/html/internal directory, opening the internal site to be accessed publicly.\nTo verify this, click the Site button (above the terminal) and add /internal/ to the end of the URL.\nUse the below recommendations to fix this:\nUse the AppArmor profile defined in /etc/apparmor.d/frontend to restrict the internal site. Load it on the node first, and check the profile name inside the file.\nSeveral service accounts exist in the omni namespace. Apply the principle of least privilege to select the service account with the minimum privileges (excluding the default service account).\nRecreate the pod with the correct service account, and then delete the other unused service accounts in the omni namespace (excluding the default service account).\nYou can recreate the pod, but do not create a new service account and do not use the default service account.',
         solution:
@@ -776,7 +779,7 @@ const EXAMS = [
       },
       {
         n: 15,
-        topics: ['TLS Secret'],
+        topics: ['TLS Secret', 'Kubernetes Secrets', 'Secret Volume'],
         weight: '2/100',
         task: 'In the namespace code, create a TLS secret code-secret with the following certificate and key provided:\ncert: /root/custom-cert.crt\nkey: /root/custom-key.key\nAttach that secret as a volume named secret-volume in the deployment code-server, mounted at any path in the container (e.g. /etc/code/tls).',
         solution:
@@ -826,7 +829,7 @@ const EXAMS = [
       },
       {
         n: 2,
-        topics: ['Pod hardening'],
+        topics: ['Pod hardening', 'Kubesec', 'Static Analysis'],
         weight: '10/100',
         task: 'A pod definition file has been created at /root/CKS/simple-pod.yaml . Using the kubesec tool, generate a report for this pod definition file and fix the major issues so that the subsequent scan report no longer fails.\nOnce done, generate the final report and save it to the file /root/CKS/kubesec-report.txt.',
         solution:
@@ -848,7 +851,7 @@ const EXAMS = [
       },
       {
         n: 3,
-        topics: ['ServiceAccount token'],
+        topics: ['ServiceAccount token', 'ServiceAccount', 'Projected Volume'],
         weight: '3/100',
         task: 'Create a service account named bot-sa in the automated namespace. Ensure that it does not get automatically mounted to workloads.\nA workload named sweeper also exists in the same namespace. Update this deployment to use the newly created service account, and mount the service account token as a projected volume. Do not change any other fields in the deployment.',
         solution:
@@ -877,7 +880,7 @@ const EXAMS = [
       },
       {
         n: 4,
-        topics: ['Seccomp'],
+        topics: ['Seccomp', 'Pod hardening'],
         weight: '6/100',
         task: "Create a new pod called audit-nginx in the default namespace using the nginx image. Secure the syscalls that this pod can use by using the audit.json seccomp profile in the pod's security context.\nThe audit.json file is located in the /root/CKS directory. Before creating the pod, move it to the profiles directory inside the default seccomp directory.",
         solution:
@@ -900,7 +903,7 @@ const EXAMS = [
       },
       {
         n: 5,
-        topics: ['Pod hardening'],
+        topics: ['Pod hardening', 'Read-Only Filesystem'],
         weight: '3/100',
         task: 'Delete all pods from the alpha namespace that are not immutable.\nNote: A pod is considered non-immutable if it uses elevated privileges or can store state inside the container.',
         solution:
@@ -925,6 +928,7 @@ const EXAMS = [
       },
       {
         n: 6,
+        topics: ['Service exposure'],
         weight: '9/100',
         task: 'You have an existing Kubernetes setup with the following services running:\nNamespace:\nsystem-hardening\nPods:\nnginx-internal (Accessible internally)\nnginx-external (Exposed externally via NodePort\nservice)\nServices:\nnginx-internal-service (Exposed as ClusterIP - internal-only)\nnginx-external-service (Exposed as NodePort - accessible externally)\nObjective:\nYour task is to disable or unexpose ports to minimize external access to unnecessary services.',
         solution:
@@ -946,7 +950,7 @@ const EXAMS = [
       },
       {
         n: 7,
-        topics: ['Pod Security Standards', 'Pod hardening'],
+        topics: ['Pod Security Standards', 'Pod hardening', 'Seccomp'],
         weight: '7/100',
         task: 'A deployment named web-server is running in namespace restricted.\nIdentify why the deployment is not in a running state, and then fix the issue so that it is in a running state.',
         solution:
@@ -980,7 +984,7 @@ const EXAMS = [
       },
       {
         n: 8,
-        topics: ['Kubelet hardening'],
+        topics: ['Kubelet hardening', 'Kubeconfig', 'RBAC'],
         weight: '5/100',
         task: 'Configure the kubelet on the cluster2-controlplane node to disallow anonymous authentication.\nThe admin kubeconfig file for this cluster is located at:\n/root/custom-config/admin.conf\nAdditionally, utilize this kubeconfig file to delete the role custom-role in namespace delta.\nEnsure that, from the node, the cluster cannot be accessed with kubectl unless the --kubeconfig=/root/custom-config/admin.conf flag is explicitly provided.',
         solution:
@@ -1003,7 +1007,7 @@ const EXAMS = [
       },
       {
         n: 9,
-        topics: ['SBOM / SPDX'],
+        topics: ['SBOM / SPDX', 'Supply Chain Security'],
         weight: '10/100',
         task: "A deployment named fruits in the namespace salad has three containers:\napple\nbanana, and\nkiwi\nOne of these containers has the package curl installed. Identify which container has that package from the running containers, and create an SBOM SPDX for the container's image.\nUse the tarball archive of that particular image stored under /root/ImageTarballs directory for generating the SPDX JSON. The archives have names matching their images.\nSave the output in ~/bugged-fruit.spdx. Save the container name in ~/bugged-container.txt.\nNote: bom and all its required dependencies have already been installed.",
         solution:
@@ -1025,7 +1029,7 @@ const EXAMS = [
       },
       {
         n: 10,
-        topics: ['Ingress', 'TLS Secret'],
+        topics: ['Ingress', 'TLS Secret', 'Traefik'],
         weight: '2/100',
         task: 'In the space namespace, a deployment rocket-server is exposed by a service of the same name.\nCreate an ingress resource named rocket-ingress to load balance the incoming traffic to the workload on path /.\nUse the hostname rocket-server.local for the Ingress rules.\nUtilize the TLS certificate stored in the secret rocket-tls in the space namespace to enable TLS traffic on that ingress resource.\nMake sure to add the IP of the ingress controller (Traefik) matching the rocket-server.local DNS to the /etc/hosts file. You will find it under the EXTERNAL-IP column of kubectl get svc -n traefik. The nginx IngressClass is served by Traefik.',
         solution:
@@ -1054,7 +1058,7 @@ const EXAMS = [
       },
       {
         n: 11,
-        topics: ['TLS Secret'],
+        topics: ['TLS Secret', 'Kubernetes Secrets', 'Secret Volume'],
         weight: '4/100',
         task: 'In the namespace code, create a TLS secret code-secret using the following certificate and key:\ncert: /root/custom-cert.crt\nkey: /root/custom-key.key\nAttach this secret as a volume named secret-volume in the deployment code-server.',
         solution:
@@ -1077,6 +1081,7 @@ const EXAMS = [
       },
       {
         n: 12,
+        topics: ['RBAC', 'RoleBinding'],
         weight: '4/100',
         task: "jacob is a developer who needs access to work on the dev-a, dev-b and dev-z namespace. He should have the ability to carry out any operation on any pod in dev-a and dev-b namespaces.\nHowever, on the dev-z namespace, he should only have the following permissions:\nget, list, and watch pods\nget and list configmaps\nNo access at all to secrets\nThe current setup is too permissive and does not meet the above condition. Update the permissions to secure jacob's access in the cluster. You may re-create objects, but ensure that the resource names remain unchanged.",
         solution:
@@ -1124,7 +1129,7 @@ const EXAMS = [
       },
       {
         n: 14,
-        topics: ['Audit Policy'],
+        topics: ['Audit Policy', 'API server hardening'],
         weight: '20/100',
         task: 'Enable auditing on this cluster using the basic policy file available at /etc/kubernetes/cluster-policy.yaml.\nStore the logs at /var/log/cluster-audit.log and ensure they are retained for 10 days. The log size should not exceed 10MB and up to a maximum of 3 files should be kept at a time.\nAfter enabling auditing on the cluster, update the basic policy file to track the following:\nDelete activity on secrets in the kube-system namespace at the Metadata level\nChanges to deployments in the default namespace at the Request level\nAll other requests at the Metadata level\nEnsure that the updated policy is applied and in effect.\nNote: A copy of the kube-apiserver.yaml is available in ~/ so you can revert if the configuration goes wrong. Ensure that the kube-apiserver is working correctly, as it will be required for grading the exam.',
         solution:
@@ -1153,7 +1158,7 @@ const EXAMS = [
       },
       {
         n: 15,
-        topics: ['Admission controller / Webhook'],
+        topics: ['Admission controller / Webhook', 'ImagePolicyWebhook', 'API server hardening', 'Supply Chain Security'],
         weight: '6/100',
         task: 'We want to deploy an ImagePolicyWebhook admission controller to secure the deployments in our cluster.\nFix the error in /etc/kubernetes/pki/admission_configuration.yaml which will be used by ImagePolicyWebhook\nEnsure that the policy is set to implicit deny. If the webhook service is not reachable, the configuration should automatically reject all images.\nEnable the plugin on the API server.\nThe kubeconfig file for the existing imagepolicywebhook resources is located at /etc/kubernetes/pki/admission_kube_config.yaml',
         solution:
@@ -1214,7 +1219,7 @@ const EXAMS = [
       },
       {
         n: 2,
-        topics: ['NetworkPolicy'],
+        topics: ['NetworkPolicy', 'DNS'],
         weight: '5/100',
         task: 'A security team has identified that pods in the threat-prevention namespace are attempting to connect to known malicious IP ranges used for command and control servers.\nCreate a NetworkPolicy that:\nBlocks ALL egress traffic to the following malicious CIDR ranges:\n192.168.100.0/24\n10.0.99.0/24\nAllows DNS traffic (UDP and TCP port 53) to ensure basic network functionality\nAllows all other egress traffic except the blocked malicious ranges\nApplies to all pods in the threat-prevention namespace\nThe policy should be named block-malicious-egress and should not affect ingress traffic.',
         solution:
@@ -1283,7 +1288,7 @@ const EXAMS = [
       },
       {
         n: 5,
-        topics: ['ClusterRoleBinding'],
+        topics: ['ClusterRoleBinding', 'RBAC', 'ClusterRole', 'RoleBinding'],
         weight: '6/100',
         task: 'A service account named ci-bot in the ci-cd namespace is bound cluster-wide to the ClusterRole ci-bot-role. This role lets it create, update and patch rolebindings and clusterrolebindings, so it could bind itself to cluster-admin and escalate its privileges.\nModify the RBAC configuration so that:\nci-bot can no longer create, update or patch rolebindings or clusterrolebindings anywhere in the cluster.\nci-bot keeps all of its other current permissions (on pods, services and configmaps).\nNo new permissions are added to ci-bot.',
         solution:
@@ -1308,7 +1313,7 @@ const EXAMS = [
       },
       {
         n: 6,
-        topics: ['Pod hardening'],
+        topics: ['Pod hardening', 'Read-Only Filesystem'],
         weight: '8/100',
         task: "A deployment named data-processor in the immutable-apps namespace is currently at risk of file system attacks due to the use of a writable root filesystem.\nThe deployment has the following volumes mounted for writable storage:\n/tmp\n/var/log\n/var/cache/nginx\n/var/run\nYour task is to:\nConfigure the containers to utilize a read-only root filesystem\nEnsure that the application retains the capability to write to the mounted volumes\nConfirm that the nginx web server remains operational\nPlease modify the deployment as necessary and test the application's functionality.",
         solution:
@@ -1331,7 +1336,7 @@ const EXAMS = [
       },
       {
         n: 7,
-        topics: ['Dockerfile hardening'],
+        topics: ['Dockerfile hardening', 'Supply Chain Security', 'Distroless Images'],
         weight: '5/100',
         task: 'A Dockerfile at /opt/course/image/api-server.Dockerfile is currently using a full Ubuntu base image with unnecessary packages that increase the attack surface.\nConvert the Dockerfile to use a minimal distroless base image by:\nChanging the base image from ubuntu:20.04 to gcr.io/distroless/base\nRemoving the lines that install packages or need a shell (distroless has no apt-get, dpkg or bash)\nCopying only the necessary application binary\nSetting the non-root user nonroot (UID: 65532)\nUsing the exec form for ENTRYPOINT\nDo not add any new lines - only modify existing ones. The application binary is a Go binary that listens on port 8080.',
         solution:
@@ -1356,7 +1361,7 @@ const EXAMS = [
       },
       {
         n: 8,
-        topics: ['Pod hardening'],
+        topics: ['Pod hardening', 'Kubesec', 'Static Analysis'],
         weight: '9/100',
         task: 'A pod definition file at /root/CKS/data-processor.yaml has excessive Linux capabilities that pose a security risk. The pod data-processor-1 runs in the default namespace.\nSecure the pod by:\nDropping ALL Linux capabilities by default\nAdding back only the NET_BIND_SERVICE capability\nEnsuring the pod can still bind to port 8080\nGenerating a kubesec scan report after fixing the pod\nOnce done, generate the report again and save it to /root/CKS/capabilities-report.txt',
         solution:
@@ -1412,7 +1417,7 @@ const EXAMS = [
       },
       {
         n: 10,
-        topics: ['Seccomp'],
+        topics: ['Seccomp', 'Pod hardening'],
         weight: '4/100',
         task: 'A security audit identified that containers in the secure-runtime namespace could be vulnerable to process debugging attacks. There is already a pod named secure-app running in this namespace.\nYour task is to:\nCreate a custom seccomp profile that:\nBlocks the ptrace and process_vm_readv syscalls to prevent process debugging\nAllows all other syscalls to maintain application functionality (use SCMP_ACT_ALLOW as the default action)\nUses SCMP_ACT_ERRNO action for the blocked syscalls\nSave the profile as /var/lib/kubelet/seccomp/profiles/block-debug.json\nConfigure the existing secure-app pod to use this custom seccomp profile\nEnsure the pod remains functional and can still serve nginx content after applying the seccomp profile\nNote: You may need to restart or recreate the pod to apply the seccomp profile changes.',
         solution:
@@ -1435,7 +1440,7 @@ const EXAMS = [
       },
       {
         n: 11,
-        topics: ['SBOM / SPDX'],
+        topics: ['SBOM / SPDX', 'Supply Chain Security'],
         weight: '7/100',
         task: "A deployment named fruits in the namespace salad has three containers:\napple\nbanana\nkiwi\nOne of these containers has the package curl installed. Identify which container has that package from the running containers, and create an SBOM SPDX for the container's image.\nUse the tarball archive of that particular image stored under /root/ImageTarballs directory for generating the SPDX JSON. The archives have names matching their images.\nSave the output in ~/bugged-fruit.spdx. Save the container name in ~/bugged-container.txt.\nNote: bom and all its required dependencies are already installed.",
         solution:
@@ -1457,7 +1462,7 @@ const EXAMS = [
       },
       {
         n: 12,
-        topics: ['Ingress', 'TLS Secret'],
+        topics: ['Ingress', 'TLS Secret', 'Traefik', 'HTTPS Redirect'],
         weight: '4/100',
         task: 'The secure-web namespace contains a web application deployment secure-app exposed by a service of the same name.\nCreate an ingress resource named secure-ingress with the following security requirements:\nRoute traffic for host secure-app.company.com to the backend service on path /\nEnable TLS using the existing secret web-tls in the secure-web namespace\nConfigure the ingress to:\nForce SSL redirect (HTTP to HTTPS) by adding the annotation nginx.ingress.kubernetes.io/ssl-redirect: "true"\nUse the nginx ingress class\nAdd the annotation nginx.ingress.kubernetes.io/ssl-passthrough: "false"\nEnsure the ingress only accepts HTTPS traffic\nVerify the ingress is working with TLS termination by testing through the ingress controller\'s NodePort. The ingress controller in this cluster is Traefik (Kubernetes Ingress NGINX provider); it serves the nginx IngressClass and understands nginx.ingress.kubernetes.io annotations.\nNote: The ingress controller (Traefik, traefik namespace) uses NodePorts for external access. Use the correct HTTPS NodePort assigned to the traefik service.',
         solution:
@@ -1486,7 +1491,7 @@ const EXAMS = [
       },
       {
         n: 13,
-        topics: ['NetworkPolicy'],
+        topics: ['NetworkPolicy', 'DNS'],
         weight: '7/100',
         task: 'The external-services namespace contains applications that need controlled access to external APIs and services.\nCreate a NetworkPolicy that:\nAllows egress traffic ONLY to specific external services:\nDNS servers (port 53, UDP and TCP)\nHTTPS services (TCP port 443)\nA specific API endpoint at api.company.com (TCP port 8443) - assume this resolves to IP range 192.168.100.0/24\nBlocks all other egress traffic from the namespace\nApplies to all pods in the external-services namespace\nThe policy should be named restrict-egress and should use a CIDR block for the API endpoint.',
         solution:
@@ -1538,7 +1543,7 @@ const EXAMS = [
       },
       {
         n: 15,
-        topics: ['TLS Secret'],
+        topics: ['TLS Secret', 'Kubernetes Secrets', 'Secret Volume'],
         weight: '2/100',
         task: 'In the namespace code, create a TLS secret code-secret with the following certificate and key provided:\ncert: /root/custom-cert.crt\nkey: /root/custom-key.key\nAttach that secret as a volume named secret-volume in the deployment code-server and mount it to the container at path /etc/code/tls.',
         solution:
@@ -1561,6 +1566,7 @@ const EXAMS = [
       },
       {
         n: 16,
+        topics: ['CIS / kube-bench', 'etcd'],
         weight: '4/100',
         task: 'Run a CIS Benchmark scan using kube-bench and fix the etcd data directory permission issue.\ns:\nRun kube-bench to scan the master components\nIdentify the etcd data directory permission violations\nRequirements:\nUse kube-bench with appropriate targets to find the issue\nRestrict etcd directory permissions to the CIS recommended level\nApply the fixes recursively to all files and subdirectories\nVerify that the fix resolves the violation\nkube-bench is pre-installed. Focus on finding and fixing the etcd data directory permission issue specifically. Note: You may need to apply permissions recursively to ALL possible etcd directories and their contents.',
         solution:
@@ -1597,7 +1603,7 @@ const EXAMS = [
     questions: [
       {
         n: 1,
-        topics: ['Kubelet hardening'],
+        topics: ['Kubelet hardening', 'RBAC'],
         weight: '6/100',
         task: 'Harden the kubelet configuration on ssh cluster2-controlplane .\ns:\nModify the kubelet configuration to disable anonymous authentication.\nChange the authorization mode from AlwaysAllow (intentionally insecure for demonstration purposes) to Webhook.\nUtilize the admin kubeconfig located at /root/custom-config/admin.conf to remove the role kubelet-audit-role from the security-audit namespace.\nEnsure all security measures are properly implemented.\nThe kubelet configuration file is located at /var/lib/kubelet/config.yaml. Edit the kubelet configuration YAML file and utilize kubectl with the --kubeconfig flag.\nNote: A backup of the original secure configuration is available at /root/kubelet-config-backup.yaml for reference. Ensure that the kubelet is running before proceeding with the following questions.',
         solution:
@@ -1620,6 +1626,7 @@ const EXAMS = [
       },
       {
         n: 2,
+        topics: ['Checksum Verification', 'Supply Chain Security'],
         weight: '10/100',
         task: 'Please exit from cluster2-controlplane and ensure that you are in cluster1-controlplane for the subsequent question.\nThree binary packages have been placed in /root/binary-verification/, with only one being authentic.\ns:\nReview the official checksum in official-checksum.sha256.\nVerify each binary package (v1.tar, v2.tar, v3.tar) against the official checksum.\nDetermine which binary package is authentic.\nComplete the verification report template at /root/binary-verification-report.txt (fill in the value after each colon):\nOFFICIAL CHECKSUM: the checksum value from official-checksum.sha256\nv1.tar:, v2.tar:, v3.tar: the actual sha256 checksum of that file, followed by AUTHENTIC or TAMPERED\nAUTHENTIC BINARY (FILE NAME vX.tar): the file name of the authentic binary\nExample of a filled-in line: v1.tar: <sha256 of v1.tar> TAMPERED\nBinary packages to verify:\nv1.tar\nv2.tar\nv3.tar',
         solution:
@@ -1641,7 +1648,7 @@ const EXAMS = [
       },
       {
         n: 3,
-        topics: ['ServiceAccount token'],
+        topics: ['ServiceAccount token', 'ServiceAccount', 'RBAC', 'RoleBinding', 'Pod hardening'],
         weight: '6/100',
         task: 'The service-account-audit namespace contains an overprivileged service account named overprivileged-sa and an insecure deployment called insecure-app.\ns:\nCreate all new resources in the service-account-audit namespace\nCreate a new secure service account named restricted-sa, ensuring that automatic token mounting is disabled.\nCreate a minimal RBAC Role named restricted-role that permits only get and list operations on pods.\nCreate a RoleBinding named restricted-binding to bind the restricted-role to the restricted-sa service account.\nModify the existing deployment insecure-app to utilize the restricted-sa service account, incorporating a security context.\nRequirements for the deployment modification:\nUse the restricted-sa service account.\nDisable automatic token mounting.\nConfigure the container-level security context with runAsNonRoot: true and runAsUser: 101.\nDisable privilege escalation.\nDrop all Linux capabilities.\nDo not modify the existing overprivileged-sa.',
         solution:
@@ -1670,7 +1677,7 @@ const EXAMS = [
       },
       {
         n: 4,
-        topics: ['NetworkPolicy'],
+        topics: ['NetworkPolicy', 'DNS', 'Metadata Service Access'],
         weight: '4/100',
         task: 'Secure pods in the node-security namespace by preventing access to the node metadata service (169.254.169.254).\ns:\nCreate a NetworkPolicy named block-metadata-access that blocks all egress traffic to the metadata service IP\nEnsure the policy allows all other egress traffic\nTest that metadata access is blocked while maintaining DNS functionality\nNote: A test deployment metadata-test-pod is already running in the namespace for validation.',
         solution:
@@ -1715,6 +1722,7 @@ const EXAMS = [
       },
       {
         n: 6,
+        topics: ['Controller Manager', 'RBAC', 'ClusterRole'],
         weight: '8/100',
         task: "SSH into the cluster2-controlplane to address the following tasks:\nConfigure the kube-controller-manager to use the --use-service-account-credentials flag.\nSet the --terminated-pod-gc-threshold to 50.\nThe admin kubeconfig file for this cluster is located at:\n/root/controller-config/admin.conf\nAdditionally, please utilize this kubeconfig file to delete the cluster role named 'legacy-cluster-role'.\nConfirm kube-controller-manager returns to Runningbefore continuing\nThe backup of the original kube-controller-manager configuration is located at /tmp/kube-controller-manager-bak.yaml.",
         solution:
@@ -1737,6 +1745,7 @@ const EXAMS = [
       },
       {
         n: 7,
+        topics: ['RBAC', 'RoleBinding'],
         weight: '8/100',
         task: "Please exit from cluster2-controlplane and ensure that you are in cluster1-controlplane for the subsequent question.\nMaria is a database administrator who requires varying levels of access across multiple database namespaces.\nIn the production-db namespace, she must have:\nFull access to all resources (get, list, create, update, delete, patch)\nIn the staging-db namespace, her access should be:\nRead-only for pods and services\nNo access to secrets or configmaps\nIn the backup-db' namespace, she should be granted:\nGet and list permissions for persistentvolumeclaims only\nNo access to any other resources\nThe current RBAC configuration is overly permissive. Please update the permissions to align with the principle of least privilege while retaining the same resource names.",
         solution:
@@ -1761,7 +1770,7 @@ const EXAMS = [
       },
       {
         n: 8,
-        topics: ['Pod hardening'],
+        topics: ['Pod hardening', 'Read-Only Filesystem'],
         weight: '8/100',
         task: 'A deployment named log-aggregator in the secure-logging namespace is currently vulnerable to runtime tampering because its container uses a writable root filesystem. This could allow an attacker to modify application binaries or configuration files if the container is compromised.\nThe application requires write access only to the following specific directories for its normal operation:\n/var/log/application (for application logs)\n/tmp (for temporary processing files)\n/var/cache (for cached data)\n/var/run (for nginx runtime files like PID)\nYour objective is to:\nHarden the deployment by configuring its container to use a read-only root filesystem\nPreserve application functionality by ensuring it can still write to the required directories listed above\nVerify the solution by confirming the pod runs successfully and the logging service remains operational\nMake the necessary changes to the deployment and validate that the application works correctly under the new security constraints.',
         solution:
@@ -1784,7 +1793,7 @@ const EXAMS = [
       },
       {
         n: 9,
-        topics: ['Pod Security Standards', 'Pod hardening'],
+        topics: ['Pod Security Standards', 'Pod hardening', 'Seccomp'],
         weight: '8/100',
         task: 'A deployment named api-server is running in the namespace production. The deployment pods are failing to start.\nIdentify the issue causing the pods to fail, and then fix the deployment.',
         solution:
@@ -1820,7 +1829,7 @@ const EXAMS = [
       },
       {
         n: 10,
-        topics: ['Ingress', 'TLS Secret'],
+        topics: ['Ingress', 'TLS Secret', 'HTTPS Redirect', 'Path Rewrite'],
         weight: '4/100',
         task: 'In the galaxy namespace, a deployment starship-api is exposed by a service of the same name.\nCreate an ingress resource named starship-ingress to route incoming traffic to the workload on path /api.\nthe backend serves its content at /, so the ingress must rewrite the request path accordingly\nUse the hostname starship.company.com for the Ingress rules.\nUtilize the TLS certificate stored in the secret starship-tls in the galaxy namespace to enable TLS traffic on that ingress resource.\nThe ingress should redirect all HTTP traffic to HTTPS.',
         solution:
@@ -1849,7 +1858,7 @@ const EXAMS = [
       },
       {
         n: 11,
-        topics: ['TLS Secret'],
+        topics: ['TLS Secret', 'Kubernetes Secrets', 'Secret Volume', 'ServiceAccount', 'RBAC', 'RoleBinding', 'Pod hardening'],
         weight: '8/100',
         task: 'In the namespace vault, you need to implement secure secret management for the deployment secure-app.\ns:\nCreate a TLS secret named app-tls using:\nCertificate: /root/app-cert.crt\nPrivate key: /root/app-key.key\nMount the secret securely in the deployment secure-app:\nVolume name: tls-secret-volume\nMount path: /etc/app/tls\nSet file permissions to 0400 (read-only by owner)\nCreate a ServiceAccount named secure-sa for the deployment\nCreate RBAC resources to:\nCreate a Role named secret-access that allows only get and list operations on secrets in the vault namespace\nCreate a RoleBinding named secret-access-binding to bind the Role to the ServiceAccount\nAdd the label app: secure-app to both the Role and RoleBinding\nUpdate the deployment to use the ServiceAccount and security context:\nConfigure the container-level security context for all containers to:\nRun as non-root user (UID 1001)\nSet allowPrivilegeEscalation: false',
         solution:
@@ -1874,7 +1883,7 @@ const EXAMS = [
       },
       {
         n: 12,
-        topics: ['Pod Security Standards', 'Admission controller / Webhook'],
+        topics: ['Pod Security Standards', 'Admission controller / Webhook', 'API server hardening'],
         weight: '4/100',
         task: "We want to deploy a PodSecurity admission controller to enforce security standards across the cluster.\ns:\nFix the error in /etc/kubernetes/pki/podsecurity_configuration.yaml which will be used by the PodSecurity admission controller.\nEnsure the restricted level is enforced by default for all namespaces, with baseline used for audit and warn modes, and pin all three modes to the latest policy version. Keep the existing kube-system namespace exemption.\nEnable the plugin on the API server by:\nAdding PodSecurity to the --enable-admission-plugins flag (required when using a custom config file)\nSetting --admission-control-config-file to point to the configuration file\nThe PodSecurity admission controller should reject any pods that don't meet the restricted policy standards.\nNote: After this change, new pods in namespaces without Pod Security labels must meet the restricted standard, so finish tasks that create or roll out pods in other namespaces first.\nA copy of the kube-apiserver.yaml is available in /tmp/kube-apiserver-backup.yaml so you can revert if the configuration goes wrong. Ensure that the kube-apiserver is working correctly, as it will be required for grading the exam.",
         solution:
@@ -1910,7 +1919,7 @@ const EXAMS = [
       },
       {
         n: 13,
-        topics: ['Pod hardening'],
+        topics: ['Pod hardening', 'KubeLinter', 'Static Analysis', 'Read-Only Filesystem', 'Image Version Pinning'],
         weight: '4/100',
         task: 'A vulnerable deployment vulnerable-app has been identified in the security-scanning namespace. Your task is to utilize the pre-configured KubeLinter configuration located at /root/kube-linter-config.yaml to identify and rectify all security issues in this deployment.\ns:\nScan the vulnerable deployment using the provided KubeLinter configuration.\nIdentify all security violations present in the deployment.\nAddress and resolve the security issues in the manifest, then apply it so the running deployment vulnerable-app is updated.\nVerify that the revised manifest successfully passes all KubeLinter checks.\nThe manifest of the vulnerable deployment can be found at /tmp/.init/manifests/vulnerable-deployment.yaml, and KubeLinter (kubelinter) is pre-installed with the configuration file already set up.\nNote: Use a specific image tag instead of latest (for example nginx:1.25-alpine). Only the manifest and the deployment settings are checked; the pods do not have to reach the Running state.',
         solution:
@@ -1954,6 +1963,7 @@ const EXAMS = [
       },
       {
         n: 15,
+        topics: ['Kubeconfig TLS'],
         weight: '6/100',
         task: 'The kubectl commands executed on cluster2-controlplane are encountering TLS certificate errors.\nIdentify the issue within the kubeconfig file and take the necessary steps to resolve it.\nIf you are unable to execute the kubectl commands successfully, please refer to the kubeconfig backup file located at /root/cert-test/config.backup.',
         solution: '',
@@ -1976,6 +1986,7 @@ const EXAMS = [
       },
       {
         n: 16,
+        topics: ['CIS / kube-bench', 'etcd'],
         weight: '4/100',
         task: 'Please exit from cluster2-controlplane and ensure that you are in cluster1-controlplane for the subsequent question.\nRun a CIS Benchmark scan using kube-bench and fix the etcd data directory permission and ownership issues.\ns:\nRun kube-bench to scan the master components\nIdentify the etcd data directory permission violations\nRequirements:\nUse kube-bench with appropriate targets to find the issue\nRestrict the etcd data directory permissions and set its ownership to the CIS recommended values (checks 1.1.11 and 1.1.12; the etcd user and group already exist)\nVerify that the fix resolves the violations\nkube-bench is pre-installed. Focus on finding and fixing the etcd data directory permission issue specifically.',
         solution:
@@ -2010,7 +2021,7 @@ const EXAMS = [
     questions: [
       {
         n: 1,
-        topics: ['AppArmor'],
+        topics: ['AppArmor', 'Pod hardening'],
         weight: '8/100',
         task: 'A deployment named frontend in the apparmor-demo namespace requires additional security isolation. An AppArmor profile has been created at /etc/apparmor.d/containers/restricted-frontend with the following security restrictions:\nPrevents the container from writing to /etc/, /bin/, /sbin/, /usr/bin/, and /usr/sbin/ directories\nAllows network access only on TCP and UDP protocols\nBlocks raw socket access\nAllows write access only to /tmp/ directory\nPrevents capability escalation\nYour tasks:\nLoad the AppArmor profile using apparmor_parser\nConfigure the deployment to use the AppArmor profile using the securityContext field (not annotations)\nConfiguration Details:\nContainer name: web\nAppArmor profile type: Localhost\nLocalhostProfile: restricted-frontend (just the profile name, not localhost/restricted-frontend)\nUse the modern securityContext approach instead of deprecated annotations',
         solution:
@@ -2032,6 +2043,7 @@ const EXAMS = [
       },
       {
         n: 2,
+        topics: ['RuntimeClass', 'Pod hardening'],
         weight: '7/100',
         task: 'Create a RuntimeClass and configure a deployment to use it for workload isolation.\ns:\nCreate a RuntimeClass named secured using the runc handler\nCreate a deployment named isolated-app in the runtime-demo namespace that uses this RuntimeClass\nRuntimeClass Requirements:\nName: secured\nHandler: runc\nDeployment Requirements:\nDeployment name: isolated-app\nNamespace: runtime-demo\nReplicas: 1\nContainer name: app\nImage: nginx:alpine\nContainer port: 80\nRuntimeClass: secured\nCreate both resources with the exact specifications above.',
         solution:
@@ -2052,7 +2064,7 @@ const EXAMS = [
       },
       {
         n: 3,
-        topics: ['Admission controller / Webhook'],
+        topics: ['Admission controller / Webhook', 'OPA Gatekeeper', 'Resource Limits'],
         weight: '9/100',
         task: 'OPA Gatekeeper is installed to enforce that all pods in the gatekeeper-demo namespace have resource limits defined. A ConstraintTemplate named k8srequiredresources is already created that validates CPU and memory limits. Create a Constraint that enforces this policy.\ns:\nEnsure Gatekeeper pods are ready in the gatekeeper-system namespace\nVerify the existing ConstraintTemplate k8srequiredresources is ready\nCreate a Constraint named must-have-resources that targets the gatekeeper-demo namespace\nTest the policy by attempting to create a pod without resource limits\nConstraint Requirements:\nName: must-have-resources\nKind: K8sRequiredResources\nTarget namespace: gatekeeper-demo\nParameters: limits: true\nNote: The constraint must apply only to the gatekeeper-demo namespace; other tasks create pods without resource limits. Gatekeeper can take a minute to become ready after the task opens.',
         solution:
@@ -2075,7 +2087,7 @@ const EXAMS = [
       },
       {
         n: 4,
-        topics: ['Falco'],
+        topics: ['Falco', 'Runtime Investigation', 'Incident Response'],
         weight: '6/100',
         task: 'A Pod is behaving improperly and poses a security threat to the system.\nA Pod belonging to the application analytics is abnormal. It is reading sensitive credential data by accessing the file /etc/shadow.\nFirst, identify the misbehaving Pod that is accessing /etc/shadow.\nNext, scale the Deployment of the misbehaving Pod down to zero replicas.\nNotes\nDo not modify anything else in that Deployment besides scaling replicas.\nDo not modify any other Deployments.\nDo not delete any Deployments.',
         solution:
@@ -2120,7 +2132,7 @@ const EXAMS = [
       },
       {
         n: 6,
-        topics: ['Pod Security Standards', 'Seccomp'],
+        topics: ['Pod Security Standards'],
         weight: '7/100',
         task: 'Configure Pod Security Standards for the scc-demo namespace so that non-compliant pods are rejected.\nApply Pod Security Standards labels to the namespace with:\nEnforce level: restricted\nEnforce version: latest\nAudit: restricted\nWarn: restricted\nOnce applied, the restricted profile automatically enforces most of the key controls for you, including:\nno privilege escalation\nrunAsNonRoot\nno host namespaces\na seccomp profile\nall capabilities dropped',
         solution:
@@ -2154,7 +2166,7 @@ const EXAMS = [
       },
       {
         n: 7,
-        topics: ['Pod Security Standards', 'Pod hardening'],
+        topics: ['Pod Security Standards', 'Pod hardening', 'Seccomp'],
         weight: '6/100',
         task: 'Migrate the existing deployment legacy-app in the pss-migration namespace to comply with the Pod Security Standards restricted policy level.\nCurrent Issues:\nThe deployment has insecure settings that violate the restricted policy:\nprivileged: true (must be false)\nrunAsUser: 0 (must be non-root)\nRequired Changes:\nSet privileged: false\nSet runAsNonRoot: true at container level\nSet allowPrivilegeEscalation: false\nDrop all capabilities (capabilities.drop: ["ALL"])\nUse runAsUser: 101 (nginx user)\nEnsure the deployment maintains functionality on port 8080 after migration.\nThe deployment uses the nginx-unprivileged image which runs as UID 101 by default.',
         solution:
@@ -2211,7 +2223,7 @@ const EXAMS = [
       },
       {
         n: 9,
-        topics: ['Audit Policy'],
+        topics: ['Audit Policy', 'API server hardening'],
         weight: '9/100',
         task: "Enable audit logging for the Kubernetes API server to monitor security-relevant events. Please adhere to the following steps:\nCreate an audit policy at /etc/kubernetes/audit-policy.yaml that logs at Metadata level for all requests, omitting the RequestReceived stage.\nConfigure audit log rotation with the following specifications: a maximum size of 100MB, retain 10 backups, and maintain logs for a maximum of 30 days.\nSet the audit log path to /var/log/kubernetes/audit.log.\nMount the necessary directories to facilitate the API server's access to policy files and enable log writing.\nPlease ensure that the API server continues to function normally after implementing these changes to be able to resume the exam.\nIn the event that the API server does not recover, a backup is stored at /root/kube-apiserver-backup.yaml. To restore the API server, execute the following commands:\n\n\ncp /root/kube-apiserver-backup.yaml /etc/kubernetes/manifests/kube-apiserver.yaml\nsleep 45\nkubectl get nodes",
         solution:
@@ -2240,7 +2252,7 @@ const EXAMS = [
       },
       {
         n: 10,
-        topics: ['ClusterRoleBinding'],
+        topics: ['ClusterRoleBinding', 'RBAC', 'ServiceAccount', 'ClusterRole', 'RoleBinding'],
         weight: '7/100',
         task: 'A security team needs cross-namespace monitoring capabilities with restricted permissions. Create RBAC resources that allow a ServiceAccount to read pods across multiple namespaces while following the principle of least privilege.\nRequirements:\nCreate a ServiceAccount named cluster-monitor in the monitoring-ns namespace\nCreate a ClusterRole named pod-reader-clusterrole that allows get, list, and watch operations on pods\nGrant the ServiceAccount access only in the monitoring-ns and apparmor-demo namespaces\nLabel the monitoring-ns and apparmor-demo namespaces with monitoring: enabled\nCreate a RoleBinding named cross-namespace-monitor in each of the allowed namespaces (monitoring-ns and apparmor-demo) that references the ClusterRole\nNote: Use namespace-scoped RoleBindings (not ClusterRoleBinding) to restrict access to only the specified namespaces.\nEnsure the ServiceAccount has the minimum required permissions following the principle of least privilege.',
         solution:
@@ -2263,7 +2275,7 @@ const EXAMS = [
       },
       {
         n: 11,
-        topics: ['NetworkPolicy'],
+        topics: ['NetworkPolicy', 'Dashboard hardening'],
         weight: '5/100',
         task: 'Secure the Kubernetes Dashboard deployment by implementing network segmentation:\nCreate a NetworkPolicy named restrict-dashboard-access in the kubernetes-dashboard namespace with the following specifications:\nApply to all pods with label k8s-app: kubernetes-dashboard\nOnly allow ingress traffic from within the same namespace (kubernetes-dashboard)\nOnly allow TCP traffic on port 8443\nBlock all other ingress traffic\nThis will restrict dashboard access to only pods within the dashboard namespace.\nFocus on network-level security. The dashboard is already deployed and running.',
         solution:
@@ -2286,6 +2298,7 @@ const EXAMS = [
       },
       {
         n: 12,
+        topics: ['Private Registry', 'Image Pull Secrets', 'Kubernetes Secrets'],
         weight: '5/100',
         task: 'A private container registry requires authentication for pulling images. Configure the necessary resources to allow pods in the private-registry-ns namespace to pull images from a private registry.\ns:\nCreate a Secret of type docker-registry named my-registry-key in the private-registry-ns namespace\nUse the following credentials:\nUsername: myuser\nPassword: mypassword\nEmail: myuser@example.com\nRegistry server: registry.example.com\nCreate a Pod named private-app with label app: private-app that references the image pull secret\nUse the busybox image with command ["sleep", "3600"] for testing purposes\nThis ensures secure access to private container images.\nThe pod should use the busybox image for testing since we don\'t have actual access to the private registry.',
         solution:
@@ -2308,7 +2321,7 @@ const EXAMS = [
       },
       {
         n: 13,
-        topics: ['Seccomp'],
+        topics: ['Seccomp', 'Pod hardening'],
         weight: '4/100',
         task: "A security audit identified that containers in the secure-runtime namespace could be vulnerable to process debugging attacks. There is already a pod named secure-app running in this namespace.\nYour tasks:\nCreate a custom seccomp profile at /var/lib/kubelet/seccomp/profiles/block-debug.json with:\ndefaultAction: SCMP_ACT_ALLOW (allow all syscalls by default)\nBlock specific syscalls: ptrace and process_vm_readv\nUse SCMP_ACT_ERRNO action for the blocked syscalls\nRecreate the secure-app pod to use this custom seccomp profile:\nseccompProfile type: Localhost\nlocalhostProfile: profiles/block-debug.json\nEnsure the pod remains functional and can still serve nginx content\nNote: Since you cannot modify a running pod's security context, you must delete and recreate the pod.",
         solution:
@@ -2331,6 +2344,7 @@ const EXAMS = [
       },
       {
         n: 14,
+        topics: ['Resource Limits', 'Pod QoS'],
         weight: '5/100',
         task: 'Configure resource limits for a pod to ensure predictable performance and prevent resource starvation. Create a pod named limited-pod in the resource-demo namespace with the following specifications:\nPod Requirements:\nPod name: limited-pod\nNamespace: resource-demo\nLabel: app: limited-pod\nContainer name: app\nImage: nginx:alpine\nResource Configuration:\nCPU request: 100m\nCPU limit: 100m\nMemory request: 64Mi\nMemory limit: 64Mi\ns:\nCreate the pod with both resource requests and limits defined\nEnsure the pod achieves "Guaranteed" QoS class by setting equal requests and limits\nVerify the pod is running successfully',
         solution:
@@ -2352,7 +2366,7 @@ const EXAMS = [
       },
       {
         n: 15,
-        topics: ['Docker daemon'],
+        topics: ['Docker daemon', 'Linux Host Hardening'],
         weight: '3/100',
         task: "Remove a user from the Docker group to enhance security. The user 'develop' should no longer have Docker privileges.\nUse the gpasswd command to remove the user from the docker group",
         solution:
@@ -2374,7 +2388,7 @@ const EXAMS = [
       },
       {
         n: 16,
-        topics: ['Pod hardening'],
+        topics: ['Pod hardening', 'hostPath'],
         weight: '6/100',
         task: "Create a pod named volume-app in the volume-security namespace that uses a hostPath volume with proper security measures to restrict volume access and prevent potential host system compromise.\nSecurity Requirements:\nMount the hostPath volume as read-only to prevent modifications to the host filesystem\nUse a specific directory /var/log/app on the host\nSet the volume mount to read-only mode\nEnsure the pod runs as non-root user (UID 1000)\nPod Specifications:\nPod name: volume-app\nNamespace: volume-security\nLabel: app: volume-app\nContainer name: logger\nImage: busybox\nCommand: ['sh', '-c', 'tail -f /dev/null']\nVolume mount path: /app/logs\nThis configuration allows log reading without granting write access to the host system.\nHostPath volumes can be security risks if not properly configured. Always use read-only mounts when possible.",
         solution:

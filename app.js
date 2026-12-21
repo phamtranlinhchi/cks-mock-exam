@@ -162,7 +162,10 @@ function syncSearchSelection() {
 
 function drawSearch() {
   const query = normalizeSearch($('search').value).trim();
-  const filter = $('labelFilter').value;
+  const filter = normalizeSearch($('labelFilter').value).trim();
+  const exactLabel = filter && Array.from($('labelSuggestions').options).some(
+    (option) => normalizeSearch(option.value) === filter,
+  );
   const results = $('searchResults');
   results.replaceChildren();
   results.hidden = true;
@@ -179,7 +182,10 @@ function drawSearch() {
   visibleResults = questionEntries.filter(({ examIndex, question, text }) => {
     if (currentOnly && examIndex !== exam) return false;
     const labels = labelsFor(examIndex, question);
-    if (filter && !labels.some((label) => labelKey(label) === filter)) return false;
+    if (filter && !labels.some((label) => {
+      const name = normalizeSearch(label);
+      return exactLabel ? name === filter : name.includes(filter);
+    })) return false;
     const personalText = terms.length
       ? normalizeSearch([noteFor(examIndex, question), ...labels].join(' '))
       : '';
@@ -243,18 +249,8 @@ function refreshLabelOptions() {
     }
   }
 
-  const filter = $('labelFilter');
-  const selected = filter.value;
-  const selectedLabel = filter.selectedOptions[0].textContent;
   const sortedLabels = [...labels.values()].sort((a, b) => a.localeCompare(b, 'vi'));
-  filter.replaceChildren(new Option('Tất cả nhãn', ''));
-  $('labelSuggestions').replaceChildren();
-  for (const label of sortedLabels) {
-    filter.add(new Option(label, labelKey(label)));
-    $('labelSuggestions').append(new Option(label, label));
-  }
-  if (selected && !labels.has(selected)) filter.add(new Option(selectedLabel, selected));
-  filter.value = selected;
+  $('labelSuggestions').replaceChildren(...sortedLabels.map((label) => new Option(label, label)));
 }
 
 function updatePersonalStatus(question, message = '') {
@@ -413,7 +409,7 @@ function updateSearchCriteria() {
 
 $('search').oninput = updateSearchCriteria;
 $('searchScope').onchange = updateSearchCriteria;
-$('labelFilter').onchange = updateSearchCriteria;
+$('labelFilter').oninput = updateSearchCriteria;
 $('selectAllResults').onchange = (event) => {
   const checked = event.target.checked;
   selectedResults.clear();
