@@ -24,6 +24,21 @@ const order = () =>
     EXAMS[exam].questions.map((_, i) => i),
   ));
 const current = () => EXAMS[exam].questions[order()[index]];
+
+function restoreLastQuestion() {
+  const saved = load('view', 'question', null);
+  if (!saved) return;
+
+  const examIndex = EXAMS.findIndex((entry) => entry.name === saved.examName);
+  if (examIndex < 0) return;
+
+  exam = examIndex;
+  const questions = EXAMS[exam].questions;
+  index = Math.max(0, order().findIndex(
+    (questionIndex) => questions[questionIndex]?.n === saved.questionNumber,
+  ));
+}
+
 const escapeText = (s) => String(s || '').trim();
 const normalizeSearch = (text) =>
   text.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
@@ -326,6 +341,10 @@ function draw() {
   $('weight').textContent = q.weight
     ? 'Weight ' + q.weight
     : 'Practical lab';
+
+  const domain = examDomains.find(({ key }) => e.domainQuestions?.[key]?.includes(q.n));
+  $('questionDomain').textContent = domain?.name ?? '';
+  $('questionDomain').hidden = !domain;
   $('questionTitle').textContent =
     'Question ' + q.n + ' — ' + q.guide.title;
   drawGuide(q);
@@ -341,6 +360,12 @@ function draw() {
   updateGlobal();
   $('prev').disabled = index === 0;
   $('next').disabled = index === e.questions.length - 1;
+
+  try {
+    store('view', 'question', { examName: e.name, questionNumber: q.n });
+  } catch {
+    // Question navigation still works when browser storage is unavailable.
+  }
 }
 function syncSearchSelection() {
   const count = selectedResults.size;
@@ -439,11 +464,9 @@ function refreshLabelOptions() {
   $('labelSuggestions').replaceChildren(...sortedLabels.map((label) => new Option(label, label)));
 }
 
-function updatePersonalStatus(question, message = '') {
-  const hasDraft = ['note', 'labels'].some((field) =>
-    personalDrafts.has(key(exam, personalKey(field, question))),
-  );
-  const status = $('personalStatus');
+function updatePersonalStatus(field, question, message = '') {
+  const hasDraft = personalDrafts.has(key(exam, personalKey(field, question)));
+  const status = $(field === 'note' ? 'personalStatus' : 'questionLabelStatus');
   const text = hasDraft
     ? 'Trình duyệt chưa lưu được. Thay đổi chỉ có trong trang đang mở.'
     : message;
@@ -483,37 +506,38 @@ function refreshQuestionLabels() {
   drawSearch();
 }
 
-function drawQuestionLabels(question) {
-  const labels = labelsFor(exam, question);
-  const list = $('questionLabels');
-  list.replaceChildren();
-  list.hidden = labels.length === 0;
-  for (const label of labels) {
-    const item = document.createElement('li');
-    if (question.topics?.includes(label)) {
-      const topic = document.createElement('span');
-      topic.className = 'label-chip default-label';
-      topic.title = 'Nhãn chủ đề mặc định';
-      topic.textContent = label;
-      item.append(topic);
-      list.append(item);
-      continue;
-    }
+function setLabelFormOpen(open) {
+  $('labelForm').hidden = !open;
+  const trigger = $('toggleLabelForm');
+  trigger.hidden = open;
+  trigger.setAttribute('aria-expanded', String(open));
+}
 
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'btn label-chip';
-    remove.textContent = label + ' ×';
-    remove.setAttribute('aria-label', 'Xóa nhãn ' + label);
-    remove.onclick = () => {
-      savePersonal(exam, 'labels', question, personalLabelsFor(exam, question).filter(
-        (existing) => labelKey(existing) !== labelKey(label),
-      ));
-      updatePersonalStatus(question, 'Đã lưu trên trình duyệt.');
-      refreshQuestionLabels();
-      $('questionLabel').focus();
-    };
-    item.append(remove);
+function drawQuestionLabels(question) {
+  const list = $('questionTopics');
+  list.replaceChildren();
+  for (const label of labelsFor(exam, question)) {
+    const item = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = label;
+    item.append(name);
+    if (!question.topics?.includes(label)) {
+      item.className = 'question-topic-custom';
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'question-label-remove';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', 'Xóa nhãn ' + label);
+      remove.onclick = () => {
+        savePersonal(exam, 'labels', question, personalLabelsFor(exam, question).filter(
+          (existing) => labelKey(existing) !== labelKey(label),
+        ));
+        updatePersonalStatus('labels', question);
+        refreshQuestionLabels();
+        $($('labelForm').hidden ? 'toggleLabelForm' : 'questionLabel').focus();
+      };
+      item.append(remove);
+    }
     list.append(item);
   }
 }
@@ -521,8 +545,10 @@ function drawQuestionLabels(question) {
 function drawPersonal(question) {
   $('questionNote').value = noteFor(exam, question);
   $('questionLabel').value = '';
+  setLabelFormOpen(false);
   drawQuestionLabels(question);
-  updatePersonalStatus(question);
+  updatePersonalStatus('note', question);
+  updatePersonalStatus('labels', question);
 }
 
 function drawGuide(q) {
@@ -629,16 +655,24 @@ $('bulkLabelForm').onsubmit = (event) => {
     input.value = '';
   }
   $('bulkLabelStatus').textContent = message.join(' ');
-  updatePersonalStatus(current());
+  updatePersonalStatus('labels', current());
   refreshQuestionLabels();
   input.focus();
 };
 $('questionNote').oninput = () => {
   const question = current();
   savePersonal(exam, 'note', question, $('questionNote').value);
-  updatePersonalStatus(question, 'Đã lưu trên trình duyệt.');
+  updatePersonalStatus('note', question, 'Đã lưu trên trình duyệt.');
   drawSearch();
 };
+$('toggleLabelForm').onclick = () => {
+  setLabelFormOpen(true);
+  $('questionLabel').focus();
+};
+document.addEventListener('pointerdown', (event) => {
+  const form = $('labelForm');
+  if (!form.hidden && !form.contains(event.target)) setLabelFormOpen(false);
+});
 $('labelForm').onsubmit = (event) => {
   event.preventDefault();
   const input = $('questionLabel');
@@ -646,12 +680,17 @@ $('labelForm').onsubmit = (event) => {
   if (!label) return;
   const question = current();
   const result = addQuestionLabel(exam, question, label);
-  updatePersonalStatus(question, result === 'unchanged'
+  updatePersonalStatus('labels', question, result === 'unchanged'
     ? 'Câu hỏi đã có nhãn này.'
-    : 'Đã lưu trên trình duyệt.');
+    : '');
   if (result !== 'unchanged') refreshQuestionLabels();
-  input.value = '';
-  input.focus();
+  if (result === 'saved') {
+    input.value = '';
+    setLabelFormOpen(false);
+    $('toggleLabelForm').focus();
+  } else {
+    input.select();
+  }
 };
 $('shuffle').onclick = () => {
   let a = [...order()];
@@ -700,6 +739,12 @@ $('timer').onclick = () => {
   }
 };
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('labelForm').hidden) {
+    e.preventDefault();
+    setLabelFormOpen(false);
+    $('toggleLabelForm').focus();
+    return;
+  }
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName))
     return;
   if (e.key === 'ArrowRight' && index < order().length - 1) {
@@ -720,4 +765,5 @@ drawCoveragePie(
   100,
 );
 refreshLabelOptions();
+restoreLastQuestion();
 draw();

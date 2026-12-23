@@ -272,10 +272,40 @@ ls /usr/share/doc/</pre
         </div>
         <article class="card">
           <div class="qtop">
-            <span class="pill" id="position">Question</span
-            ><span class="pill" id="weight">Weight</span>
+            <span class="pill" id="position">Question</span>
+            <div class="question-weight-group">
+              <span class="pill question-domain" id="questionDomain" hidden></span>
+              <span class="pill" id="weight">Weight</span>
+            </div>
           </div>
           <h2 class="question-title" id="questionTitle" tabindex="-1">Task</h2>
+          <div class="question-labels-inline">
+            <ul id="questionTopics" class="question-topics" aria-label="Nhãn câu hỏi"></ul>
+            <div class="question-label-controls">
+              <button
+                id="toggleLabelForm"
+                class="question-label-add"
+                type="button"
+                aria-label="Thêm nhãn"
+                aria-expanded="false"
+                aria-controls="labelForm"
+                title="Thêm nhãn"
+              >+ Nhãn</button>
+              <form id="labelForm" class="label-form" hidden>
+                <input
+                  id="questionLabel"
+                  class="field"
+                  list="labelSuggestions"
+                  maxlength="50"
+                  placeholder="Tên nhãn…"
+                  aria-label="Tên nhãn"
+                  required
+                />
+                <button type="submit" class="question-label-confirm" aria-label="Lưu nhãn" title="Lưu nhãn">✓</button>
+              </form>
+            </div>
+          </div>
+          <p id="questionLabelStatus" class="meta personal-status" role="status"></p>
           <div class="section-label">Đề bài / Task</div>
           <div class="source" id="task"></div>
           <div class="actions">
@@ -284,22 +314,12 @@ ls /usr/share/doc/</pre
             ><button class="btn" id="markTodo">○ Chưa làm</button>
           </div>
           <details id="personal" class="guide personal">
-            <summary>Ghi chú và nhãn</summary>
-            <p class="meta">
-              Nhãn chủ đề có sẵn. Ghi chú và nhãn bạn thêm được lưu trong trình duyệt này.
-            </p>
+            <summary>Ghi chú</summary>
+            <p class="meta">Ghi chú được lưu trong trình duyệt này.</p>
             <label class="personal-field">
               Ghi chú của bạn
               <textarea id="questionNote" class="field" rows="4"></textarea>
             </label>
-            <form id="labelForm" class="label-form">
-              <label class="personal-field">
-                Nhãn câu hỏi
-                <input id="questionLabel" class="field" list="labelSuggestions" maxlength="50" required />
-              </label>
-              <button type="submit" class="btn">Thêm nhãn</button>
-            </form>
-            <ul id="questionLabels" class="question-labels" aria-label="Nhãn đã gán" hidden></ul>
             <p id="personalStatus" class="meta personal-status" role="status"></p>
           </details>
           <details id="answer" class="answer">
